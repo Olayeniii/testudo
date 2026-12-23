@@ -1,20 +1,33 @@
 # Testudo
 
-**Your contract fleet moves under one shield. One quantum-safe approval upgrades all of them, or none of them move.**
+**One stolen admin key should not be able to upgrade every contract you run. Testudo removes that key.**
 
-Testudo is an upgrade governor for teams running many Soroban contracts. Every contract in a fleet points at one shared executable reference. Upgrading the fleet means flipping that one reference, and the flip only happens with a valid ML-DSA-65 signature verified on-chain. There is no classic admin key that can upgrade anything.
+If you operate many Soroban contracts, upgrade authority usually sits in one classic admin key. Leak that key, get phished, or lose a laptop, and whoever holds it can point your whole fleet at hostile code. Testudo is an upgrade governor with no classic admin key anywhere: every contract in a fleet points at one shared executable reference, and flipping that reference only happens with a valid ML-DSA-65 signature verified on-chain. One quantum-safe approval upgrades the whole fleet together, or none of them move.
+
+## Who this is for
+
+- **Multi-contract protocol teams** shipping vaults, payments, and market contracts that must upgrade together, without partial-fleet states and without one hot key holding the whole protocol.
+- **Treasury operators** whose contracts custody funds and who need upgrade authority that survives a leaked laptop, a phished signer, and eventually a quantum computer.
+- **Upgrade admins** who today hold the classic key personally and carry that risk alone. Testudo moves authority to an offline post-quantum signer: approvals are single-use, bound to one fleet and one target, and anyone can submit them, so the signer never needs to be online.
+
+These operators already pay for multisigs, timelocks, and key-management ceremony to protect exactly this authority. Testudo sells the removal of the weakest link in that ceremony: the classic key itself, plus atomic fleet-wide upgrades in one write instead of one transaction per contract.
 
 Built on Stellar testnet with **CAP-85 executable references** (the shared fleet reference) and **CAP-87 ML-DSA host functions** (on-chain post-quantum signature verification).
 
 ## Try it
 
-- **Console:** https://testudo-ifeolayenis-projects.vercel.app — connect a Stellar testnet wallet, watch a wrong-key approval fail on-chain, then flip a fleet live.
-- **Governor (testnet):** [`CCYTB3YFMGND2R7G27PS34RXPCQVDOQ4FYGAT4W3OTWRFGUII73NYWF7`](https://stellar.expert/explorer/testnet/contract/CCYTB3YFMGND2R7G27PS34RXPCQVDOQ4FYGAT4W3OTWRFGUII73NYWF7)
-- **Fleets:** `vaults` (3 contracts) and `payments` (2 contracts), both on v1, v2 uploaded and ready.
+Three labelled runs appear below. They are three separate testnet governors; do not read one run's transactions as another's.
+
+- **Console:** https://testudo.iyforge.xyz — replays the proven full-story run, and can flip the live demo fleet with a connected testnet wallet plus a pasted off-browser signature.
+- **Proven full-story run:** governor [`CBXIJWXYB3FSBZ4MZ2RHG44TR4K3CGDTOXLWAOHKF3XSAGW4RFTAX5EY`](https://stellar.expert/explorer/testnet/contract/CBXIJWXYB3FSBZ4MZ2RHG44TR4K3CGDTOXLWAOHKF3XSAGW4RFTAX5EY). This is the run the console ledger shows: vaults flipped to v2, key rotated A to B, payments flipped to v2, rejections in between.
+- **Stress run:** governor [`CCHN3LX2A23USZZI7GMPUHS35B6JP4JZWQ6USOQB3IJLP4YL6ZOFROZ3`](https://stellar.expert/explorer/testnet/contract/CCHN3LX2A23USZZI7GMPUHS35B6JP4JZWQ6USOQB3IJLP4YL6ZOFROZ3). The proof table below is from this run, on the fixed code.
+- **Live demo fleet:** governor [`CCYTB3YFMGND2R7G27PS34RXPCQVDOQ4FYGAT4W3OTWRFGUII73NYWF7`](https://stellar.expert/explorer/testnet/contract/CCYTB3YFMGND2R7G27PS34RXPCQVDOQ4FYGAT4W3OTWRFGUII73NYWF7). Fresh fleet, `vaults` (3 contracts) and `payments` (2 contracts) both on v1 with v2 uploaded. It has no flip yet by design: the flip happens live in the recording, so its history starts empty.
 
 ## Proof, not promises
 
-Every claim below is a real testnet transaction. Click through.
+### Stress run (governor `CCHN3LX2…OFROZ3`)
+
+Every claim in this table is a real testnet transaction from the stress run, on the fixed code. Click through.
 
 | What happened | Result | Transaction |
 |---|---|---|
@@ -29,6 +42,14 @@ Every claim below is a real testnet transaction. Click through.
 | New key flips `payments` v1 → v2 | Succeeded | [tx](https://stellar.expert/explorer/testnet/tx/b4591a30ce973e4f8c1c611540c7388ba9d2751592ff7e7bd4514eae7d8a74a5) |
 
 18 failed attacks in a row did not move the approval nonce. The next legitimate approval landed at the same nonce.
+
+### Proven full-story run (governor `CBXIJWXY…AX5EY`)
+
+The console ledger replays this earlier run from its starting point (vaults v2, payments proposal open on v1): wrong-key, attacker-rotation, and old-key rejections, key rotation A to B, and both fleet flips, each hash-linked in the console History view.
+
+### Live demo fleet (governor `CCYTB3YF…NYWF7`)
+
+Fresh fleet for the recording. No flip yet by design; the video flips it live, so do not expect the proof transactions above under this governor.
 
 ## How it works
 
