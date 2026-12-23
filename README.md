@@ -35,10 +35,14 @@
 
 ## The console
 
-| Fleet console | Proposal drawer | Mobile |
-| :---: | :---: | :---: |
-| ![Fleet console](readme-assets/console-hero.png) | ![Proposal drawer](readme-assets/proposal-drawer.png) | ![Mobile](readme-assets/console-mobile.png) |
-| Fleets, shared reference, hash-linked history | Wrong-key rejection, paste-signature flip | Same console, phone width |
+| The story in three frames |
+| :---: |
+| ![A leaked key tries to upgrade the fleet. Rejected.](readme-assets/story-1-rejected.png) |
+| **1. The heist fails.** A leaked key tries to upgrade the fleet. Rejected, nothing moved. |
+| ![One quantum-safe approval. The fleet moves together.](readme-assets/story-2-flip.png) |
+| **2. The save.** One quantum-safe approval. The fleet moves together, state intact. |
+| ![Every attempt on record.](readme-assets/story-3-proof.png) |
+| **3. The proof.** Every attempt on record, hash-linked to the explorer. |
 
 ---
 
