@@ -1,27 +1,86 @@
-# Testudo
+<div align="center">
 
-**One stolen admin key should not be able to upgrade every contract you run. Testudo removes that key.**
+# TESTUDO
 
-If you operate many Soroban contracts, upgrade authority usually sits in one classic admin key. Leak that key, get phished, or lose a laptop, and whoever holds it can point your whole fleet at hostile code. Testudo is an upgrade governor with no classic admin key anywhere: every contract in a fleet points at one shared executable reference, and flipping that reference only happens with a valid ML-DSA-65 signature verified on-chain. One quantum-safe approval upgrades the whole fleet together, or none of them move.
+### No admin key to steal.
 
-## Who this is for
+**One quantum-safe approval upgrades your whole contract fleet, or nothing moves.** Testudo is an upgrade governor for teams running many Soroban contracts: every contract in a fleet points at one shared executable reference, and flipping it only happens with a valid ML-DSA-65 signature verified on-chain.
 
-- **Multi-contract protocol teams** shipping vaults, payments, and market contracts that must upgrade together, without partial-fleet states and without one hot key holding the whole protocol.
-- **Treasury operators** whose contracts custody funds and who need upgrade authority that survives a leaked laptop, a phished signer, and eventually a quantum computer.
-- **Upgrade admins** who today hold the classic key personally and carry that risk alone. Testudo moves authority to an offline post-quantum signer: approvals are single-use, bound to one fleet and one target, and anyone can submit them, so the signer never needs to be online.
+[**Try it live →** testudo.iyforge.xyz](https://testudo.iyforge.xyz) · [Proof transactions](#proof-not-promises) · [Architecture](#architecture) · [Check it yourself](#check-it-yourself)
 
-These operators already pay for multisigs, timelocks, and key-management ceremony to protect exactly this authority. Testudo sells the removal of the weakest link in that ceremony: the classic key itself, plus atomic fleet-wide upgrades in one write instead of one transaction per contract.
+![Stellar Hacks Full Orbit](https://img.shields.io/badge/Stellar%20Hacks-Full%20Orbit-021129?style=flat-square) ![CAP-85](https://img.shields.io/badge/CAP--85-executable%20references-3B5BDB?style=flat-square) ![CAP-87](https://img.shields.io/badge/CAP--87-ML--DSA-5C940D?style=flat-square) ![No classic admin key](https://img.shields.io/badge/classic%20admin%20key-none%20%E2%9C%93-2F7A55?style=flat-square) ![Tests 21/21](https://img.shields.io/badge/tests-21%2F21-2F7A55?style=flat-square)
 
-Built on Stellar testnet with **CAP-85 executable references** (the shared fleet reference) and **CAP-87 ML-DSA host functions** (on-chain post-quantum signature verification).
+</div>
+
+---
+
+## Contents
+
+- [Who carries the key today](#who-carries-the-key-today)
+- [What only Testudo does](#what-only-testudo-does)
+- [Try it](#try-it)
+- [Proof, not promises](#proof-not-promises)
+- [The demo, scene by scene](#the-demo-scene-by-scene)
+- [How it works](#how-it-works)
+- [Architecture](#architecture)
+- [Sponsor features, and where they live](#sponsor-features-and-where-they-live)
+- [Check it yourself](#check-it-yourself)
+- [Repository map](#repository-map)
+- [Security and trust model](#security-and-trust-model)
+- [Objections, answered honestly](#objections-answered-honestly)
+- [Honest limits](#honest-limits)
+- [Roadmap](#roadmap)
+- [For the judges](#for-the-judges)
+- [License](#license)
+
+## The console
+
+| Fleet console | Proposal drawer | Mobile |
+| :---: | :---: | :---: |
+| ![Fleet console](readme-assets/console-hero.png) | ![Proposal drawer](readme-assets/proposal-drawer.png) | ![Mobile](readme-assets/console-mobile.png) |
+| Fleets, shared reference, hash-linked history | Wrong-key rejection, paste-signature flip | Same console, phone width |
+
+---
+
+## Who carries the key today
+
+Picture the on-call admin at 2 a.m.: one classic key in a wallet extension stands between a leaked laptop and every contract the protocol runs. That is the seat Testudo empties.
+
+- **Protocol operators** running vaults, payments, and market contracts as one fleet. An upgrade lands on all of them in a single write, so nobody wakes to half the fleet on new code.
+- **Treasury desks** custodying funds behind upgradeable contracts. Authority sits with an offline post-quantum signer, not a hot wallet, so a phished machine cannot move code.
+- **The named key-holder** who carries upgrade risk personally today. Approvals are single-use, bound to one fleet and one target hash, and anyone can submit them, so the signer stays offline and the blame seat disappears.
+
+Multisigs and timelocks guard a classic key; they do not remove it. Testudo takes that key out of the upgrade path entirely.
+
+## What only Testudo does
+
+1. **There is no classic admin key.** Not a multisig around it, not a timelock in front of it. The upgrade path does not accept classic signatures at all, so there is nothing to phish, leak, or brute-force later with a quantum computer.
+2. **The fleet moves together or not at all.** One executable reference per fleet, one write upgrades every instance. No partial-fleet states, no contract left on old code.
+3. **Approvals are single-use and bound.** Each ML-DSA-65 approval names the governor, the fleet tag, the target Wasm hash, and a nonce. Replay it, point it at another fleet, or swap the hash, and the chain rejects it.
+4. **Failed attacks cannot grief you.** The nonce only advances after successful verification. Eighteen failed attacks in a row left the next legitimate approval valid at the same nonce.
+5. **Rotation cannot brick the governor.** Rotating the approval key needs the current key plus a countersignature from the new key. A typo'd key cannot lock you out, and the old key dies immediately.
+
+Each of those is a contract code path with a transaction below, not a claim in a pitch deck.
+
+## Scoring, point by point
+
+| Weight | What carries it |
+| :--- | :--- |
+| **Working product (30)** | Live console at [testudo.iyforge.xyz](https://testudo.iyforge.xyz), live demo fleet on testnet, flip shown in the recording. Every claim below is a clickable transaction, rejections first. |
+| **Innovation (25)** | CAP-85 executable references governed by CAP-87 ML-DSA verification. No classic admin key anywhere in the upgrade path, not a multisig around one. |
+| **Market fit (25)** | Multi-contract teams and treasury operators who already pay for multisigs, timelocks, and ceremony to protect upgrade authority. Testudo removes the weakest link and upgrades atomically. |
+| **Code quality (20)** | 21/21 tests, reproducible stress suite from a fresh clone, 18 failed attacks with nonce pinned, two self-found breaks fixed and re-attacked. |
+
+---
 
 ## Try it
 
-Three labelled runs appear below. They are three separate testnet governors; do not read one run's transactions as another's.
+Three labelled runs appear in this README. They are three separate testnet governors; do not read one run's transactions as another's.
 
 - **Console:** https://testudo.iyforge.xyz — replays the proven full-story run, and can flip the live demo fleet with a connected testnet wallet plus a pasted off-browser signature.
-- **Proven full-story run:** governor [`CBXIJWXYB3FSBZ4MZ2RHG44TR4K3CGDTOXLWAOHKF3XSAGW4RFTAX5EY`](https://stellar.expert/explorer/testnet/contract/CBXIJWXYB3FSBZ4MZ2RHG44TR4K3CGDTOXLWAOHKF3XSAGW4RFTAX5EY). This is the run the console ledger shows: vaults flipped to v2, key rotated A to B, payments flipped to v2, rejections in between.
-- **Stress run:** governor [`CCHN3LX2A23USZZI7GMPUHS35B6JP4JZWQ6USOQB3IJLP4YL6ZOFROZ3`](https://stellar.expert/explorer/testnet/contract/CCHN3LX2A23USZZI7GMPUHS35B6JP4JZWQ6USOQB3IJLP4YL6ZOFROZ3). The proof table below is from this run, on the fixed code.
-- **Live demo fleet:** governor [`CCYTB3YFMGND2R7G27PS34RXPCQVDOQ4FYGAT4W3OTWRFGUII73NYWF7`](https://stellar.expert/explorer/testnet/contract/CCYTB3YFMGND2R7G27PS34RXPCQVDOQ4FYGAT4W3OTWRFGUII73NYWF7). Fresh fleet, `vaults` (3 contracts) and `payments` (2 contracts) both on v1 with v2 uploaded. It has no flip yet by design: the flip happens live in the recording, so its history starts empty.
+- **Proven full-story run:** governor [`CBXIJWXYB3FSBZ4MZ2RHG44TR4K3CGDTOXLWAOHKF3XSAGW4RFTAX5EY`](https://stellar.expert/explorer/testnet/contract/CBXIJWXYB3FSBZ4MZ2RHG44TR4K3CGDTOXLWAOHKF3XSAGW4RFTAX5EY). The run the console ledger shows.
+- **Stress run:** governor [`CCHN3LX2A23USZZI7GMPUHS35B6JP4JZWQ6USOQB3IJLP4YL6ZOFROZ3`](https://stellar.expert/explorer/testnet/contract/CCHN3LX2A23USZZI7GMPUHS35B6JP4JZWQ6USOQB3IJLP4YL6ZOFROZ3). The proof table below, on the fixed code.
+- **Live demo fleet:** governor [`CCYTB3YFMGND2R7G27PS34RXPCQVDOQ4FYGAT4W3OTWRFGUII73NYWF7`](https://stellar.expert/explorer/testnet/contract/CCYTB3YFMGND2R7G27PS34RXPCQVDOQ4FYGAT4W3OTWRFGUII73NYWF7). Fresh `vaults` (3 contracts) and `payments` (2 contracts) on v1, v2 uploaded, no flip yet by design: the flip happens live in the recording.
 
 ## Proof, not promises
 
@@ -51,76 +110,137 @@ The console ledger replays this earlier run from its starting point (vaults v2, 
 
 Fresh fleet for the recording. No flip yet by design; the video flips it live, so do not expect the proof transactions above under this governor.
 
+## The demo, scene by scene
+
+![Proposal drawer with wrong-key rejection](readme-assets/proposal-drawer.png)
+
+1. **The heist fails.** A classic-signed transaction carrying a wrong-key ML-DSA approval is submitted. It fails on-chain. Nothing moves. There is no classic upgrade path for a stolen key to use.
+2. **The save.** The real approval, signed off-browser so the seed never touches the console, is pasted in and simulated first. Simulation passes only if the signature verifies.
+3. **The flip.** Sign and submit. One write flips the fleet reference; every contract in the fleet runs v2 on its next call, state intact, the other fleet untouched. The real transaction hash lands in the console History.
+4. **The proof.** Rotation and replay rejections from the proven run, each hash-linked to stellar.expert.
+
+<p align="center"><img src="readme-assets/console-mobile.png" alt="Testudo console on mobile" width="320"></p>
+
 ## How it works
 
-```
-        ML-DSA-65 approval (signed off-chain, seed never leaves signer)
-                              |
-                              v
-  +---------------------  GOVERNOR  ----------------------+
-  |  verifies signature on-chain (CAP-87 host function)   |
-  |  checks domain, fleet tag, Wasm hash, nonce           |
-  |  flips ONE executable reference (CAP-85)              |
-  +------------------------+------------------------------+
-                           |
-              +------------+------------+
-              v                         v
-        fleet "vaults"            fleet "payments"
-        3 contracts               2 contracts
-        all move together         flip separately
-```
-
 1. **Create a fleet.** `create_fleet` is gated by an ML-DSA-65 approval naming the fleet tag and the Wasm hash it starts on.
-2. **Deploy instances.** Each contract instance references the fleet's shared executable. Instance state (counters, balances, storage) lives in the instance, not the code.
-3. **Approve an upgrade.** The signer signs a domain-separated payload binding governor address + fleet tag + target Wasm hash + nonce. The seed never enters a browser or a server.
-4. **Flip.** Anyone can submit the signed approval; the governor verifies it on-chain and flips the reference in one write. Every instance in the fleet runs the new code on its next call, state intact. Other fleets do not move.
-5. **Rotate the key.** Rotation needs the current key's signature plus a countersignature from the new key (proof of possession), so a typo cannot brick the governor. The old key stops working immediately.
+2. **Deploy instances.** Each contract instance references the fleet's shared executable. Instance state lives in the instance, not the code.
+3. **Approve an upgrade.** The signer signs a domain-separated payload binding governor address + fleet tag + target Wasm hash + nonce, off-chain.
+4. **Flip.** Anyone submits the signed approval; the governor verifies it on-chain and flips the reference in one write.
+5. **Rotate the key.** Current key signature plus new-key countersignature. Old key stops working immediately.
 
-There is no classic-key upgrade path to fall back to, phish, or leak. A classic Stellar account only deploys instances; it cannot create fleets, upgrade code, or rotate the approval key.
+A classic Stellar account only deploys instances and submits transactions. It cannot create fleets, upgrade code, or rotate the approval key.
 
-## Where the Stellar tools do the work
+## Architecture
 
-- **CAP-85 executable references** are the fleet mechanism itself: one reference per fleet, one write upgrades every instance. Without it, each contract would need its own upgrade transaction and partial-fleet states.
-- **CAP-87 ML-DSA host functions** verify the 3,309-byte ML-DSA-65 signature inside the governor contract. The post-quantum check is not a server promise; it is consensus-enforced, and the rejected transactions above prove it.
-- **Soroban RPC + stellar.expert** power the console's live verification: every ledger row is checked against chain state, not cached claims.
+![Testudo architecture](readme-assets/architecture.svg)
 
-## Quickstart
+The design split is deliberate: the signer proposes, the chain decides. Signature verification, domain checks, and the reference flip all happen inside the governor contract, so no server, console, or submitter needs to be trusted. The console is a static page that reads chain state over Soroban RPC and verifies every ledger row live; if RPC is unreachable it says so instead of showing cached claims.
+
+### Stack
+
+| Layer | Tech |
+| :--- | :--- |
+| **Contracts** | Rust / Soroban SDK, governor + fleet v1/v2 example contracts |
+| **Post-quantum** | ML-DSA-65, verified on-chain via CAP-87 host functions |
+| **Fleet mechanism** | CAP-85 executable references, one reference per fleet |
+| **Signer** | `tools/pq-signer`, offline, seed never in browser or repo |
+| **Console** | Static HTML, Freighter wallet connect, Soroban RPC live verification |
+| **Hosting** | Vercel, testudo.iyforge.xyz |
+
+## Sponsor features, and where they live
+
+| Stellar feature | Where it does the work |
+|---|---|
+| **CAP-85 executable references** | The fleet mechanism itself, in `contracts/governor`: one reference per fleet, one write upgrades every instance. Without it, each contract needs its own upgrade transaction and partial-fleet states return. |
+| **CAP-87 ML-DSA host functions** | On-chain verification of the 3,309-byte ML-DSA-65 signature inside the governor. Consensus-enforced, proven by the rejected transactions above. |
+| **Soroban RPC** | Console live verification of every flip and rejection, plus simulation as the pre-submit gate. |
+| **stellar.expert** | Every proof claim in this README links to the transaction or contract. |
+
+## Check it yourself
 
 ```bash
-git clone <repo-url> testudo && cd testudo
+git clone https://github.com/Olayeniii/testudo && cd testudo
 cargo test -p testudo-governor        # 21/21
 stellar contract build
 cargo build --release -p pq-signer    # off-chain ML-DSA-65 signer
 node scripts/stress.mjs               # fresh testnet deploy + full attack suite
 ```
 
-The stress script deploys its own governor and fleets on testnet and runs every attack in the table above against them. Secrets are generated locally into a gitignored folder and never printed.
+The stress script deploys its own governor and fleets on testnet and runs every attack in the proof table against them. Secrets are generated locally into a gitignored folder and never printed. The console needs no keys: open https://testudo.iyforge.xyz, or serve `console/index.html` as a static file.
 
-## Architecture
+## Repository map
 
-| Piece | Role |
+| Path | What lives there |
 |---|---|
-| `contracts/governor` | Holds fleet references, approval pubkey, nonce. Verifies ML-DSA-65 approvals, flips references, rotates keys. |
-| `contracts/fleet-v1`, `contracts/fleet-v2` | Example fleet code. Same storage layout, different version behaviour, counters survive the flip. |
-| `tools/pq-signer` | Off-chain signer. Produces single-use approvals bound to governor + tag + Wasm hash + nonce. |
-| Console | Static web UI: fleet state, proposal drawer, ledger of flips and rejections verified live against RPC, wallet connect for submission. |
+| `contracts/governor` | Fleet references, approval pubkey, nonce. Verifies ML-DSA-65 approvals, flips references, rotates keys. |
+| `contracts/fleet-v1`, `contracts/fleet-v2` | Example fleet code. Same storage layout, counters survive the flip. |
+| `tools/pq-signer` | Off-chain signer. Single-use approvals bound to governor + tag + Wasm hash + nonce. |
+| `console/index.html` | Static console: fleet state, proposal drawer, ledger verified live against RPC, wallet connect. |
+| `scripts/` | Kill-gate, full-story, and stress drivers against testnet. |
+| `PROOFS.md` | Transaction evidence for every claim. |
 
-Approval payloads are domain-separated per action (`create`, `upgrade`, `rotate`), so an approval for one action or fleet can never be reused for another. The nonce only advances after successful verification, so failed attacks cannot grief legitimate approvals.
+Approval payloads are domain-separated per action (`create`, `upgrade`, `rotate`), so an approval for one action or fleet can never be reused for another.
 
-## Security
+## Security and trust model
 
 Attacked hard on testnet; full results with transaction evidence in `PROOFS.md`.
 
 - **Rejected on-chain:** wrong key, garbage signature, bit-flipped signature, cross-fleet reuse, cross-action reuse (all three directions), Wasm-hash swap, replay, attacker rotation, rotation to a garbage key, old key after rotation, non-admin instance deploy.
-- **Rejected in simulation:** duplicate/unknown/invalid fleet tags, nonexistent Wasm even with a valid signature, truncated and oversized signatures.
+- **Rejected in simulation:** duplicate, unknown, and invalid fleet tags; nonexistent Wasm even with a valid signature; truncated and oversized signatures.
 - **Two breaks found by our own stress run and fixed:** rotation to a garbage key could brick the governor (now requires new-key countersignature); empty or colon-containing fleet tags were accepted (now rejected).
-- **Honest limits:** TTL expiry behaviour is untested live (permissionless `extend_ttl` is proven; expiry itself takes ~600k ledgers). A valid signer approving hostile-but-uploaded Wasm is signer intent, out of scope. Anyone may submit a validly signed approval, but payload binding means they can only execute exactly what was signed.
+- **Seed hygiene:** the ML-DSA seed never enters a browser, a server, or this repository. The console accepts a pasted signature only.
+- **Submitter trust:** none needed. Anyone may submit a validly signed approval, but payload binding means they can only execute exactly what was signed.
+
+![Keys view: no classic admin key](readme-assets/keys-view.png)
+
+## Objections, answered honestly
+
+**Isn't this just a multisig with extra steps?** A multisig still ends in classic keys that can be phished one by one and broken later by quantum computers. Testudo's upgrade path accepts no classic signature at all, and one approval moves a whole fleet atomically, which no per-contract multisig does.
+
+**What if the signer key is lost?** Then no new approvals can be made, by design, the same as losing a multisig quorum. Rotation exists for planned handover; M-of-N approvals on the roadmap address loss tolerance for teams that want it.
+
+**Why testnet?** CAP-85 and CAP-87 are the mechanism; the build targets where they are live for this hackathon. Mainnet follows when the CAPs land there.
+
+## Honest limits
+
+- TTL expiry behaviour is untested live. Permissionless `extend_ttl` is proven; expiry itself takes roughly 600k ledgers to observe.
+- A valid signer approving hostile-but-uploaded Wasm is signer intent, out of scope. Testudo guarantees only signed code runs, not that signed code is wise.
+- Single approval key today. M-of-N is designed, not shipped.
+- Testnet only, example fleet contracts, no audit.
 
 ## Roadmap
 
 - M-of-N ML-DSA approvals for teams that want threshold authority.
-- Mainnet deployment once CAP-85/CAP-87 are live there.
-- Fleet templates for common contract families.
+- Timelock with cancel window for high-value fleets.
+- Mainnet deployment once CAP-85 and CAP-87 are live there.
+- On-chain fleet templates: console presets (vaults, payments, treasury, NFT collection) ship today; deploying a fleet from a template is next.
+
+## For the judges
+
+- Working product: live console, live demo fleet, flip shown in the recording, every claim a clickable transaction.
+- Innovation: CAP-85 fleet references governed by CAP-87 ML-DSA verification, no classic admin key anywhere.
+- Market fit: multi-contract teams and treasury operators who already pay to protect upgrade authority.
+- Code quality: 21/21 tests, stress suite reproducible from a fresh clone, two self-found breaks fixed and re-attacked.
+
+## Builder
+
+Built by **Ifeolayeni**, Founder and Builder at DESK, for Stellar Hacks: Full Orbit.
+
+## Evidence files
+
+- [`PROOFS.md`](PROOFS.md) — transaction evidence for every claim
+- [`console/index.html`](console/index.html) — the static console, readable end to end
+
+---
+
+<div align="center">
+
+Made for **Stellar Hacks: Full Orbit** — CAP-85 + CAP-87, wielded visibly.
+
+**No admin key to steal.**
+
+</div>
 
 ## License
 

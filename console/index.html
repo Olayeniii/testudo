@@ -214,6 +214,44 @@ footer .mono{font-size:11.5px}
 @media(max-width:640px){.fleets{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1080px){body.drawer-open .rail{padding-right:calc(var(--drawer-w) + 16px)}}
 @media(max-width:760px){body.drawer-open main{padding-right:16px}body.drawer-open .rail{padding-right:16px}}
+
+/* Fleet templates */
+.tplgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:18px}
+.tplcard{background:#fff;border:1px solid #DEE5EE;border-radius:18px;padding:20px;box-shadow:0 1px 3px rgba(19,26,38,.05);cursor:pointer;text-align:left;width:100%;transition:border-color .15s,box-shadow .15s;display:flex;flex-direction:column;gap:10px}
+.tplcard:hover{border-color:#C4D2E4}
+.tplcard.sel{border-color:#1D4ED8;box-shadow:0 0 0 3px rgba(29,78,216,.14)}
+.tplcard .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.tplcard h3{font-family:Manrope;font-weight:800;font-size:16px;letter-spacing:-.02em}
+.tplcard p{font-size:12.5px;color:#55637A;line-height:1.55;flex:1}
+.avatar.cobalt{background:#E8EEFC;color:#1D4ED8}
+.avatar.slate{background:#EEF1F6;color:#3D4E68}
+.tplmeta{display:flex;gap:6px;flex-wrap:wrap}
+.tplmeta .chip{font-size:11px;padding:4px 9px}
+.tpldetail{padding:22px 24px}
+.tpldetail .dgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px}
+.tpldetail h3{font-family:Manrope;font-weight:800;font-size:17px;letter-spacing:-.02em}
+.tpldetail .dsub{font-size:13px;color:#55637A;line-height:1.6;margin-top:5px}
+.flowdiag{display:flex;align-items:center;gap:10px;margin:18px 0 6px;flex-wrap:wrap}
+.flowdiag .fnode{border:1px solid #DEE5EE;background:#FAFCFE;border-radius:12px;padding:11px 14px;text-align:center}
+.flowdiag .fnode b{font-size:13px;display:block}
+.flowdiag .fnode span{font-size:11px;color:#8494AD;display:block;margin-top:2px}
+.flowdiag .fnode.gov{border-color:#8FBF3F;background:#F4FAE8}
+.flowdiag .fnode.ref{border-color:#B9CCF2;background:#EFF4FE}
+.flowdiag .arr{color:#8494AD;font-weight:700}
+.instlist{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.inst{font-family:PlexMono,monospace;font-size:11.5px;background:#F4F7FC;border:1px solid #DEE5EE;color:#3D4E68;border-radius:8px;padding:6px 10px}
+.tpldetail .track{margin:16px 0 4px}
+.ministeps{margin-top:6px}
+.ministeps .step{padding:9px 0}
+.tplactions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.tplactions .btn{padding:11px 16px}
+.honest{font-size:12px;color:#8494AD;line-height:1.6;margin-top:14px;border-top:1px solid #E8EDF4;padding-top:12px}
+body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tplcard .chip{white-space:normal}
+@media(max-width:1400px){body.drawer-open .tpldetail .dgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1080px){.tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.tpldetail .dgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.tplgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -255,6 +293,12 @@ footer .mono{font-size:11.5px}
         <span class="fmeta" style="display:flex" id="payMeta"><span class="chip c-grey">2 instances</span><span class="chip c-grey">tag · payments</span></span>
       </button>
     </div>
+
+    <section class="sect" id="templates" aria-label="Fleet templates" style="margin-top:6px">
+      <div class="shead"><h2>Fleet templates</h2><p>Start from a proven shape instead of a blank governor. Pick a template to see its fleet structure and proposal flow. Vaults and payments are the real fleets above; treasury and NFT collection are demo presets, labelled as such, with nothing deployed on-chain.</p></div>
+      <div class="tplgrid" id="tplGrid" role="group" aria-label="Choose a fleet template"></div>
+      <section class="panel tpldetail" id="tplDetail" aria-live="polite"></section>
+    </section>
     <section class="panel">
       <div class="panel-h"><div><h2>History · proven full-story run</h2><p>Append-only ledger for proven-run governor CBXIJWXY…AX5EY · every flip and rejection, hash-addressed</p></div>
       <div class="seg" role="group" aria-label="Filter history"><button class="on" data-filter="all">All</button><button data-filter="flip">Flips</button><button data-filter="rejected">Rejected</button></div></div>
@@ -520,6 +564,90 @@ $("#rotateBtn").addEventListener("click",()=>{
  $("#rotateGate").classList.toggle("on");
 });
 
+
+/* Fleet templates */
+const TEMPLATES=[
+ {id:"vaults",name:"Vaults",letter:"V",cls:"",status:"On-chain · proven run",statusCls:"c-lime",dot:"#7BAE2E",
+  desc:"Yield vaults that must all move to patched code at once, or not at all.",
+  instances:["vault-core","vault-strategy","vault-rewards"],tag:"vaults",
+  from:{v:"v1",sub:"superseded",cls:""},to:{v:"v2",sub:"3 contracts live",cls:"live"},
+  flow:["Proposal bound to tag vaults + nonce","ML-DSA-65 approval verified on-chain","One write flipped all 3 vaults, state intact"],
+  honest:"Real fleet: proven full-story run, governor CBXIJWXY…AX5EY, already on v2. Instance names show template roles; the count and flip are on-chain.",
+  action:"View fleet",act:()=>{selectFleet("vaults");$("#card-vaults").scrollIntoView({behavior:"smooth",block:"center"})}},
+ {id:"payments",name:"Payments",letter:"P",cls:"amber",status:"On-chain · proposal open",statusCls:"c-amber",dot:"#D99A16",
+  desc:"Payment contracts upgraded together so routing and settlement never drift apart.",
+  instances:["payments-router","payments-settlement"],tag:"payments",
+  from:{v:"v1",sub:"2 contracts live",cls:""},to:{v:"v2",sub:"awaiting signature",cls:"next"},
+  flow:["Proposal bound to tag payments + nonce","Sign with ML-DSA-65, seed off-browser","One write flips both contracts, vaults untouched"],
+  honest:"Real fleet: proven run replay above, live flip runs on the fresh demo fleet (governor CCYTB3YF…NYWF7). Instance names show template roles.",
+  action:"Open proposal",act:()=>{selectFleet("payments");openDrawer()}},
+ {id:"treasury",name:"Treasury",letter:"T",cls:"cobalt",status:"Template · demo only",statusCls:"c-grey",dot:"#8494AD",
+  desc:"Treasury, payroll, grants and reserve contracts under one upgrade authority.",
+  instances:["treasury-main","treasury-payroll","treasury-grants","treasury-reserve"],tag:"treasury",
+  from:{v:"v1",sub:"template current",cls:"live"},to:{v:"v2",sub:"draft, not proposed",cls:"next"},
+  flow:["Draft proposal bound to tag treasury + nonce","ML-DSA-65 approval, seed off-browser","Governor flips all 4 together, or nothing moves"],
+  honest:"Demo preset only: no treasury fleet is deployed on-chain and no proposal exists yet. Applying it previews structure and flow; it sends no transaction.",
+  action:"Preview proposal flow",act:null},
+ {id:"nft",name:"NFT collection",letter:"N",cls:"slate",status:"Template · demo only",statusCls:"c-grey",dot:"#8494AD",
+  desc:"Collection, mint, royalties and marketplace contracts that version as one family.",
+  instances:["collection-core","mint","royalties","marketplace","staking","metadata"],tag:"nft-collection",
+  from:{v:"v1",sub:"template current",cls:"live"},to:{v:"v2",sub:"draft, not proposed",cls:"next"},
+  flow:["Draft proposal bound to tag nft-collection + nonce","ML-DSA-65 approval, seed off-browser","Governor flips all 6 together, state intact"],
+  honest:"Demo preset only: no NFT fleet is deployed on-chain and no proposal exists yet. Applying it previews structure and flow; it sends no transaction.",
+  action:"Preview proposal flow",act:null}
+];
+let tplSel="payments", tplApplied=null;
+function renderTemplates(){
+ $("#tplGrid").innerHTML=TEMPLATES.map(t=>`
+  <button class="tplcard${t.id===tplSel?" sel":""}" data-tpl="${t.id}" aria-pressed="${t.id===tplSel}" aria-label="Select ${t.name} template">
+   <span class="top"><span class="fname" style="font-size:16px"><span class="avatar ${t.cls}">${t.letter}</span>${t.name}</span></span>
+   <span class="chip ${t.statusCls}" style="align-self:flex-start"><span class="dot" style="background:${t.dot}"></span>${t.status}${tplApplied===t.id?" · applied":""}</span>
+   <p>${t.desc}</p>
+   <span class="tplmeta"><span class="chip c-grey">${t.instances.length} instances</span><span class="chip c-grey">tag · ${t.tag}</span><span class="chip c-grey">${t.from.v} → ${t.to.v}</span></span>
+  </button>`).join("");
+ $$("[data-tpl]").forEach(b=>b.addEventListener("click",()=>{tplSel=b.dataset.tpl;renderTemplates();renderTplDetail()}));
+}
+function renderTplDetail(){
+ const t=TEMPLATES.find(x=>x.id===tplSel);
+ $("#tplDetail").innerHTML=`
+  <div class="dgrid">
+   <div>
+    <h3>${t.name} template ${tplApplied===t.id?'<span class="chip c-lime"><span class="dot" style="background:#7BAE2E"></span>Applied to preview</span>':""}</h3>
+    <p class="dsub">${t.desc} Every instance points at one shared reference, so one approval moves the whole family.</p>
+    <div class="flowdiag" aria-label="Fleet structure">
+     <span class="fnode gov"><b>Governor</b><span>ML-DSA-65 approval</span></span><span class="arr">→</span>
+     <span class="fnode ref"><b>Shared reference</b><span>tag · ${t.tag}</span></span><span class="arr">→</span>
+     <span class="fnode"><b>${t.instances.length} instances</b><span>state intact on flip</span></span>
+    </div>
+    <div class="instlist">${t.instances.map(i=>`<span class="inst">${i}</span>`).join("")}</div>
+    <span class="track" style="display:flex"><span class="node ${t.from.cls}"><b>${t.from.v}</b><span>${t.from.sub}</span></span><span class="arr">→</span><span class="node ${t.to.cls}"><b>${t.to.v}</b><span>${t.to.sub}</span></span></span>
+   </div>
+   <div>
+    <h3>Proposal flow</h3>
+    <div class="ministeps">${t.flow.map((f,i)=>`<div class="step"><span class="sdot ${i===0?"done":"todo"}" data-tplstep="${i}">${i===0?"✓":i+1}</span><div><b>${["Draft","Sign","Flip"][i]}</b><p>${f}</p></div></div>`).join("")}</div>
+    <div class="tplactions">
+     <button class="btn btn-p" id="tplApply">${tplApplied===t.id?"Applied ✓":"Apply template"}</button>
+     <button class="btn btn-s" id="tplAction">${t.action}</button>
+    </div>
+    <p class="honest">${t.honest}</p>
+   </div>
+  </div>`;
+ $("#tplApply").addEventListener("click",()=>{
+  tplApplied=t.id;renderTemplates();renderTplDetail();
+  toast(t.status.includes("demo")
+   ? t.name+" template applied to preview · demo only, nothing deployed, no transaction sent"
+   : t.name+" template applied to preview · on-chain fleet unchanged");
+ });
+ $("#tplAction").addEventListener("click",()=>{
+  if(t.act){t.act();return}
+  const dots=$$("[data-tplstep]");
+  dots.forEach((d,i)=>{d.className="sdot todo";d.textContent=i+1});
+  dots.forEach((d,i)=>setTimeout(()=>{d.className="sdot done";d.textContent="✓";
+   if(i===dots.length-1)toast("Demo preview: "+t.name+" flow complete · no proposal exists on-chain, nothing submitted")},450*(i+1)));
+ });
+}
+renderTemplates();renderTplDetail();
+
 /* Command palette */
 const commands=[
  {label:"Fleet",hint:"View",icon:"▦",run:()=>showView("fleet")},
@@ -529,6 +657,7 @@ const commands=[
  {label:"vaults fleet",hint:"Fleet · v2 Current",icon:"V",run:()=>{showView("fleet");selectFleet("vaults")}},
  {label:"payments fleet",hint:"Fleet · proposal",icon:"P",run:()=>{showView("fleet");selectFleet("payments");openDrawer()}},
  {label:"Upgrade payments v1 → v2",hint:"Open proposal",icon:"◆",run:()=>{showView("fleet");openDrawer()}},
+ {label:"Fleet templates",hint:"Vaults · Payments · Treasury · NFT",icon:"▦",run:()=>{showView("fleet");$("#templates").scrollIntoView({behavior:"smooth"})}},
  {label:"Connect wallet",hint:"Freighter · testnet",icon:"⬡",run:()=>connectWallet()},
  {label:"Copy governor contract ID",hint:"CBXIJWXY…AX5EY",icon:"⧉",run:async()=>{try{await navigator.clipboard.writeText(GOVERNOR);toast("Governor contract ID copied")}catch{toast(GOVERNOR)}}}
 ];

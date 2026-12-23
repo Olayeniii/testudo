@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3B5BDB"/></marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5C940D"/></marker>
+    <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C92A2A"/></marker>
+  </defs>
+  <rect width="1200" height="640" rx="24" fill="#EDF1F6"/>
+  <text x="48" y="56" font-size="26" font-weight="700" fill="#021129">Testudo architecture</text>
+  <text x="48" y="84" font-size="15" fill="#5B6B82">No classic admin key. One ML-DSA-65 approval flips a whole fleet, or nothing moves.</text>
+
+  <!-- Signer -->
+  <rect x="48" y="130" width="250" height="150" rx="16" fill="#FFFFFF" stroke="#D7E0EC"/>
+  <circle cx="84" cy="166" r="14" fill="#A8BF3F"/>
+  <text x="108" y="172" font-size="17" font-weight="700" fill="#021129">Offline signer</text>
+  <text x="68" y="202" font-size="13.5" fill="#43536A">ML-DSA-65 seed never</text>
+  <text x="68" y="222" font-size="13.5" fill="#43536A">enters a browser or server.</text>
+  <text x="68" y="250" font-size="13.5" fill="#43536A">Signs one payload:</text>
+  <text x="68" y="270" font-size="12.5" font-family="ui-monospace, Menlo, monospace" fill="#3B5BDB">governor + tag + wasm + nonce</text>
+
+  <!-- Anyone submits -->
+  <rect x="48" y="330" width="250" height="110" rx="16" fill="#FFFFFF" stroke="#D7E0EC"/>
+  <text x="68" y="366" font-size="17" font-weight="700" fill="#021129">Anyone submits</text>
+  <text x="68" y="394" font-size="13.5" fill="#43536A">Console + Freighter, or any</text>
+  <text x="68" y="414" font-size="13.5" fill="#43536A">classic account. Submitter</text>
+  <text x="68" y="434" font-size="13.5" fill="#43536A">cannot change what was signed.</text>
+
+  <!-- Governor -->
+  <rect x="420" y="130" width="360" height="310" rx="18" fill="#021129"/>
+  <text x="448" y="172" font-size="19" font-weight="700" fill="#FFFFFF">Governor contract</text>
+  <text x="448" y="196" font-size="13" fill="#A9BCD6">Soroban · Stellar testnet</text>
+  <rect x="448" y="216" width="304" height="62" rx="12" fill="#12294D"/>
+  <text x="466" y="242" font-size="14.5" font-weight="700" fill="#D3F9D8">1 · Verify ML-DSA-65 on-chain</text>
+  <text x="466" y="264" font-size="12.5" fill="#A9BCD6">CAP-87 host function · 3,309-byte signature</text>
+  <rect x="448" y="292" width="304" height="62" rx="12" fill="#12294D"/>
+  <text x="466" y="318" font-size="14.5" font-weight="700" fill="#FFFFFF">2 · Check domain, tag, hash, nonce</text>
+  <text x="466" y="340" font-size="12.5" fill="#A9BCD6">Replay and cross-fleet reuse rejected</text>
+  <rect x="448" y="368" width="304" height="52" rx="12" fill="#A8BF3F"/>
+  <text x="466" y="392" font-size="14.5" font-weight="700" fill="#021129">3 · Flip ONE executable reference</text>
+  <text x="466" y="410" font-size="12" fill="#2B3A12">CAP-85 · nonce advances only on success</text>
+
+  <!-- Fleets -->
+  <rect x="900" y="130" width="252" height="140" rx="16" fill="#FFFFFF" stroke="#D7E0EC"/>
+  <circle cx="934" cy="164" r="13" fill="#E9F5DB"/>
+  <text x="934" y="169" font-size="13" font-weight="700" fill="#5C940D" text-anchor="middle">V</text>
+  <text x="956" y="170" font-size="17" font-weight="700" fill="#021129">vaults</text>
+  <text x="920" y="202" font-size="13.5" fill="#43536A">3 contracts · shared reference</text>
+  <text x="920" y="226" font-size="13.5" fill="#43536A">v1 → v2 together, state intact</text>
+  <rect x="920" y="240" width="92" height="20" rx="10" fill="#E9F5DB"/><text x="966" y="254" font-size="11" fill="#5C940D" text-anchor="middle">all move</text>
+
+  <rect x="900" y="300" width="252" height="140" rx="16" fill="#FFFFFF" stroke="#D7E0EC"/>
+  <circle cx="934" cy="334" r="13" fill="#FFF3BF"/>
+  <text x="934" y="339" font-size="13" font-weight="700" fill="#B08900" text-anchor="middle">P</text>
+  <text x="956" y="340" font-size="17" font-weight="700" fill="#021129">payments</text>
+  <text x="920" y="372" font-size="13.5" fill="#43536A">2 contracts · own reference</text>
+  <text x="920" y="396" font-size="13.5" fill="#43536A">flips separately, untouched</text>
+  <text x="920" y="420" font-size="13.5" fill="#43536A">when vaults flips</text>
+
+  <!-- Attacker -->
+  <rect x="420" y="492" width="360" height="96" rx="16" fill="#FFF5F5" stroke="#FFC9C9"/>
+  <text x="448" y="526" font-size="15.5" font-weight="700" fill="#C92A2A">Stolen classic key / wrong key</text>
+  <text x="448" y="552" font-size="13.5" fill="#7A2E2E">No classic upgrade path exists. Wrong-key approvals</text>
+  <text x="448" y="572" font-size="13.5" fill="#7A2E2E">fail on-chain and nothing moves.</text>
+
+  <!-- Arrows -->
+  <path d="M298 205 C 350 205, 368 230, 412 240" fill="none" stroke="#3B5BDB" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text x="316" y="192" font-size="12" fill="#3B5BDB">signed approval</text>
+  <path d="M298 385 C 350 385, 368 360, 412 350" fill="none" stroke="#3B5BDB" stroke-width="2.5" marker-end="url(#arr)"/>
+  <path d="M780 200 C 840 200, 850 200, 892 200" fill="none" stroke="#5C940D" stroke-width="2.5" marker-end="url(#arrG)"/>
+  <text x="792" y="188" font-size="12" fill="#5C940D">one write</text>
+  <path d="M780 370 C 840 370, 850 370, 892 370" fill="none" stroke="#5C940D" stroke-width="2.5" stroke-dasharray="5 5" marker-end="url(#arrG)"/>
+  <path d="M600 492 L600 448" fill="none" stroke="#C92A2A" stroke-width="2.5" stroke-dasharray="5 5" marker-end="url(#arrR)"/>
+  <text x="612" y="474" font-size="12" fill="#C92A2A">rejected</text>
+
+  <text x="48" y="612" font-size="12.5" fill="#8496B0">Key rotation needs current key + new-key countersignature. Old key dies immediately.</text>
+</svg>
