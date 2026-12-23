@@ -63,6 +63,9 @@ pub enum GovernorError {
     FleetExists = 2,
     /// No fleet reference with this tag exists.
     UnknownFleet = 3,
+    /// Tag is empty or contains ':' (payload separator / operator
+    /// confusion hardening; stress lane 2026-12-23).
+    InvalidTag = 4,
 }
 
 #[contractevent]
@@ -130,6 +133,7 @@ impl Governor {
         signature: BytesN<SIGNATURE_LEN>,
     ) -> Result<u64, GovernorError> {
         Self::check_nonce(&env, nonce)?;
+        Self::check_tag(&tag)?;
         if env.executable_refs().has(&tag) {
             return Err(GovernorError::FleetExists);
         }
@@ -212,17 +216,22 @@ impl Governor {
     }
 
     /// Rotate the ML-DSA-65 approval key. The CURRENT key must sign
-    /// the rotation; after it lands, approvals from the old key no
+    /// the rotation AND the NEW key must countersign the same payload
+    /// (proof of possession — rotating to a garbage/typo'd key would
+    /// otherwise brick the governor permanently; stress lane
+    /// 2026-12-23). After it lands, approvals from the old key no
     /// longer verify. The classic admin cannot rotate.
     pub fn rotate_key(
         env: Env,
         new_pubkey: BytesN<PUBLIC_KEY_LEN>,
         nonce: u64,
         signature: BytesN<SIGNATURE_LEN>,
+        new_key_signature: BytesN<SIGNATURE_LEN>,
     ) -> Result<u64, GovernorError> {
         Self::check_nonce(&env, nonce)?;
         let payload = rotate_payload(&env, &new_pubkey, nonce);
         Self::verify(&env, &payload, ROTATE_CONTEXT, &signature);
+        Self::verify_with(&env, &new_pubkey, &payload, ROTATE_CONTEXT, &new_key_signature);
 
         env.storage()
             .instance()
@@ -304,9 +313,32 @@ impl Governor {
     fn verify(env: &Env, payload: &Bytes, context: &[u8], signature: &BytesN<SIGNATURE_LEN>) {
         let public_key: BytesN<PUBLIC_KEY_LEN> =
             env.storage().instance().get(&DataKey::PqPubkey).unwrap();
+        Self::verify_with(env, &public_key, payload, context, signature);
+    }
+
+    fn verify_with(
+        env: &Env,
+        public_key: &BytesN<PUBLIC_KEY_LEN>,
+        payload: &Bytes,
+        context: &[u8],
+        signature: &BytesN<SIGNATURE_LEN>,
+    ) {
         let context = Bytes::from_slice(env, context);
         env.crypto()
-            .ml_dsa_65_verify(&public_key, payload, signature, &context);
+            .ml_dsa_65_verify(public_key, payload, signature, &context);
+    }
+
+    fn check_tag(tag: &String) -> Result<(), GovernorError> {
+        let bytes = tag.to_bytes();
+        if bytes.is_empty() || bytes.len() > 64 {
+            return Err(GovernorError::InvalidTag);
+        }
+        for i in 0..bytes.len() {
+            if bytes.get(i).unwrap() == b':' {
+                return Err(GovernorError::InvalidTag);
+            }
+        }
+        Ok(())
     }
 
     fn pubkey_sha256(env: &Env, public_key: &BytesN<PUBLIC_KEY_LEN>) -> BytesN<32> {

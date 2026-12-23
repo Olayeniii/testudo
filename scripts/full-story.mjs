@@ -288,7 +288,7 @@ log("vaults shield_status ok; payments still v1 (cross-fleet isolation proven)")
 
 // --- rejected rotation: attacker tries to rotate to attacker key ---
 const rotateOp = (newKey, n, sig) =>
-  new Contract(governor).call("rotate_key", bytesVal(Buffer.from(pubkeyHex(newKey), "hex")), u64Val(n), bytesVal(sig));
+  new Contract(governor).call("rotate_key", bytesVal(Buffer.from(pubkeyHex(newKey), "hex")), u64Val(n), bytesVal(sig), bytesVal(signRotate(newKey, newKey, n)));
 proof.txs.rejected_rotate_wrong_key = await forcedFailure(
   rotateOp("b", nonce, signRotate("a", "b", nonce)),
   rotateOp("attacker", nonce, signRotate("attacker", "attacker", nonce)),
@@ -303,7 +303,7 @@ if (Buffer.from(await read(governor, "pq_pubkey_sha256")).toString("hex") !== pr
   const { hash: h, value } = await call(
     governor, "rotate_key", "rotate approval key A -> B (signed by A)",
     bytesVal(Buffer.from(pubkeyHex("b"), "hex")), u64Val(nonce),
-    bytesVal(signRotate("a", "b", nonce)),
+    bytesVal(signRotate("a", "b", nonce)), bytesVal(signRotate("b", "b", nonce)),
   );
   proof.txs.rotate_key_a_to_b = h;
   nonce = Number(value);
