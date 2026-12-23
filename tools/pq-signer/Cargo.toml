@@ -1,0 +1,8 @@
+[package]
+name = "pq-signer"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+ml-dsa = { version = "0.1.2", default-features = false, features = ["alloc"] }

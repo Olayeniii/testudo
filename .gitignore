@@ -1,0 +1,6 @@
+# Local-only secrets / testnet keys — NEVER commit or push
+.local/
+*.seed
+*-seed.hex
+target/
+node_modules/
