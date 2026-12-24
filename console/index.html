@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://soroban-testnet.stellar.org https://esm.sh https://cdn.jsdelivr.net; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Testudo Console</title>
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 <style>
@@ -264,8 +266,8 @@ body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
     <button data-view="history"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>History</button>
     <button data-view="keys"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.5 11.5L20 3M16 7l3 3"/></svg></span>Keys</button>
   </nav>
-  <div class="keycard"><p>Approval key</p><b>ML-DSA-65 · post-quantum</b>
-  <small>Proven-run governor <span class="mono">CBXIJWXY…AX5EY</span> <button class="copybtn" data-copy="CBXIJWXYB3FSBZ4MZ2RHG44TR4K3CGDTOXLWAOHKF3XSAGW4RFTAX5EY" aria-label="Copy governor contract ID">Copy</button><br>No classic admin key exists.</small></div>
+  <div class="keycard"><p>Approval quorum</p><b>2-of-3 ML-DSA-65 · post-quantum</b>
+  <small>Proven-run governor <span class="mono">CBXIJWXY…AX5EY</span> <button class="copybtn" data-copy="CBXIJWXYB3FSBZ4MZ2RHG44TR4K3CGDTOXLWAOHKF3XSAGW4RFTAX5EY" aria-label="Copy governor contract ID">Copy</button><br>No classic admin key exists. One leaked signer is not enough.</small></div>
 </aside>
 
 <main>
@@ -279,7 +281,7 @@ body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   <section class="view on" id="view-fleet">
     <div class="head"><div class="crumb">Console / <b>Fleet</b></div>
     <h1>One stolen key should not upgrade every contract you run</h1>
-    <p class="sub">For teams running many Soroban contracts, the classic admin key is the single point of failure: leak it, and an attacker can upgrade the whole fleet. Testudo removes that key. One quantum-safe approval flips a fleet together, or nothing moves. This console replays the proven full-story run (governor CBXIJWXY…AX5EY) from its starting point: vaults on v2, payments proposal open on v1. The live recording flip runs separately on the fresh demo fleet (governor CCYTB3YF…NYWF7).</p></div>
+    <p class="sub">For teams running many Soroban contracts, the classic admin key is the single point of failure: leak it, and an attacker can upgrade the whole fleet. Testudo removes that key. A 2-of-3 quantum-safe quorum flips a fleet together, or nothing moves: one leaked signer key cannot upgrade anything. This console replays the proven full-story run (governor CBXIJWXY…AX5EY) from its starting point: vaults on v2, payments proposal open on v1. The live recording flip runs separately on the fresh quorum demo fleet (governor CA4MUQMW…PFAF, 2-of-3, nonce 4 at deploy).</p></div>
     <div class="refstrip"><b>Shared reference · proven run</b><span class="sep">·</span><span>Proven-run governor <span class="mono">CBXIJWXY…AX5EY</span></span><button class="copybtn" data-copy="CBXIJWXYB3FSBZ4MZ2RHG44TR4K3CGDTOXLWAOHKF3XSAGW4RFTAX5EY">Copy ID</button><span class="sep">·</span><span id="refState">proven-run replay start: vaults v2 · payments v1, proposal open</span></div>
     <div class="fleets">
       <button class="fcard" id="card-vaults" aria-label="Select vaults fleet">
@@ -289,13 +291,13 @@ body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
       </button>
       <button class="fcard sel" id="card-payments" aria-label="Select payments fleet and open its proposal">
         <span class="top" style="display:flex"><span class="fname"><span class="avatar amber" id="payAvatar">P</span>payments</span><span class="chip c-amber" id="payChip"><span class="dot" style="background:#D99A16"></span>Proposal open · demo replay</span></span>
-        <span class="track" style="display:flex"><span class="node" id="payV1"><b>v1</b><span id="payV1sub">2 contracts live</span></span><span class="arr">→</span><span class="node next" id="payV2"><b>v2</b><span id="payV2sub">awaiting signature</span></span></span>
+        <span class="track" style="display:flex"><span class="node" id="payV1"><b>v1</b><span id="payV1sub">2 contracts live</span></span><span class="arr">→</span><span class="node next" id="payV2"><b>v2</b><span id="payV2sub">awaiting quorum</span></span></span>
         <span class="fmeta" style="display:flex" id="payMeta"><span class="chip c-grey">2 instances</span><span class="chip c-grey">tag · payments</span></span>
       </button>
     </div>
 
     <section class="sect" id="templates" aria-label="Fleet templates" style="margin-top:6px">
-      <div class="shead"><h2>Fleet templates</h2><p>Start from a proven shape instead of a blank governor. Pick a template to see its fleet structure and proposal flow. Vaults and payments are the real fleets above; treasury and NFT collection are demo presets, labelled as such, with nothing deployed on-chain.</p></div>
+      <div class="shead"><h2>Fleet templates</h2><p>Start from a proven shape instead of a blank governor. Pick a template to see its fleet structure and proposal flow. Vaults and payments were created from quorum-gated templates (vaults-v1, payments-v1) on the live quorum demo fleet; treasury and NFT collection are demo presets, labelled as such, with nothing deployed on-chain.</p></div>
       <div class="tplgrid" id="tplGrid" role="group" aria-label="Choose a fleet template"></div>
       <section class="panel tpldetail" id="tplDetail" aria-live="polite"></section>
     </section>
@@ -305,18 +307,18 @@ body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
       <div class="ledger" data-ledger="preview"></div>
     </section>
     <section class="sect" aria-label="How Testudo works">
-      <div class="shead"><h2>How it works</h2><p>No admin key to steal, no fleet left half-upgraded. One approval, verified on-chain, moves every contract together.</p></div>
+      <div class="shead"><h2>How it works</h2><p>No admin key to steal, no fleet left half-upgraded. A 2-of-3 quorum, verified on-chain, moves every contract together.</p></div>
       <div class="cards3">
         <div class="scard"><span class="num">1</span><h3>Contracts share one reference</h3><p>Every contract in a fleet points at the same shared reference held by the governor. There is no per-contract admin key to leak, phish, or lose.</p></div>
-        <div class="scard"><span class="num">2</span><h3>Operator signs one approval</h3><p>An upgrade needs a single ML-DSA-65 post-quantum signature, bound to the fleet tag, the new code hash, and a nonce. The seed never enters the browser.</p></div>
-        <div class="scard"><span class="num">3</span><h3>Governor flips, or nothing moves</h3><p>The governor verifies the approval on-chain and flips the reference in one write. Wrong key, replay, or tampered hash: rejected, fleet untouched, state intact.</p></div>
+        <div class="scard"><span class="num">2</span><h3>Two of three signers approve</h3><p>An upgrade needs two distinct ML-DSA-65 post-quantum signatures from the signer set, each bound to the fleet tag, the new code hash, and a nonce. A single or duplicate signer is rejected on-chain. Seeds never enter the browser.</p></div>
+        <div class="scard"><span class="num">3</span><h3>Governor flips, or nothing moves</h3><p>The governor verifies the quorum on-chain and flips the reference in one write. Single signer, duplicate signer, wrong key, replay, or tampered hash: rejected, fleet untouched, state intact.</p></div>
       </div>
     </section>
     <section class="sect" aria-label="Proof">
-      <div class="shead"><h2>Proof, not promises</h2><p>Attacked hard before it shipped. Rejections above are from the proven full-story run (governor CBXIJWXY…AX5EY); the 18-attack stress run used its own governor, CCHN3LX2…OFROZ3. Every rejection is a real failed transaction on Stellar testnet.</p></div>
+      <div class="shead"><h2>Proof, not promises</h2><p>Attacked hard before it shipped. Rejections above are from the proven full-story run (governor CBXIJWXY…AX5EY); the 18-attack stress run used its own governor, CCHN3LX2…OFROZ3, and the quorum attack suite its own 2-of-3 governor, CDZA4NUK…REZ5ULU. Every rejection is a real failed transaction on Stellar testnet.</p></div>
       <div class="proofstrip">
-        <div class="pstat"><b>21/21</b><span>unit tests passing, including rotation countersignature</span></div>
-        <div class="pstat"><b>18</b><span>failed attacks in the stress run (governor CCHN3LX2…OFROZ3), nonce never moved</span></div>
+        <div class="pstat"><b>12/12</b><span>quorum unit tests passing, plus the prior stress suite</span></div>
+        <div class="pstat"><b>2-of-3</b><span>quorum proven live: single, duplicate and non-member signers rejected on-chain (governor CDZA4NUK…REZ5ULU)</span></div>
         <div class="pstat"><b>5</b><span>contracts across two fleets, upgraded by one reference each</span></div>
         <div class="pstat"><b>0</b><span>classic admin keys anywhere in the system</span></div>
       </div>
@@ -335,7 +337,7 @@ body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   <section class="view" id="view-proposals">
     <div class="head"><div class="crumb">Console / <b>Proposals</b></div>
     <h1>Proposals</h1>
-    <p class="sub">Every upgrade is one quantum-safe approval, bound to a fleet tag and nonce. Wrong approvals fail on-chain and nothing moves.</p></div>
+    <p class="sub">Every upgrade needs a 2-of-3 quantum-safe quorum, each approval bound to a fleet tag and nonce. Wrong or insufficient approvals fail on-chain and nothing moves.</p></div>
     <section class="panel"><div class="prop-card">
       <span class="avatar amber" id="propAvatar">P</span>
       <div class="grow"><h3>Upgrade payments v1 → v2</h3><p id="propDesc">Demo replay of the proven full-story run flip (governor CBXIJWXY…AX5EY). Flips both payments contracts together in one write. vaults is untouched.</p></div>
@@ -356,7 +358,7 @@ body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   <section class="view" id="view-history">
     <div class="head"><div class="crumb">Console / <b>History</b></div>
     <h1>History</h1>
-    <p class="sub">Append-only ledger for the proven full-story run (governor CBXIJWXY…AX5EY). Every flip, rotation and rejection, hash-addressed and linked to the explorer. The stress run (CCHN3LX2…OFROZ3) and live demo fleet (CCYTB3YF…NYWF7) are separate governors, labelled where they appear.</p></div>
+    <p class="sub">Append-only ledger for the proven full-story run (governor CBXIJWXY…AX5EY). Every flip, rotation and rejection, hash-addressed and linked to the explorer. The stress run (CCHN3LX2…OFROZ3), quorum proof run (CDZA4NUK…REZ5ULU) and live quorum demo fleet (CA4MUQMW…PFAF) are separate governors, labelled where they appear.</p></div>
     <section class="panel">
       <div class="panel-h"><div><h2>Ledger · proven run</h2><p id="ledgerCount"></p></div>
       <div class="seg" role="group" aria-label="Filter ledger"><button class="on" data-filter="all">All</button><button data-filter="flip">Flips</button><button data-filter="rejected">Rejected</button></div></div>
@@ -368,18 +370,20 @@ body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   <section class="view" id="view-keys">
     <div class="head"><div class="crumb">Console / <b>Keys</b></div>
     <h1>Keys</h1>
-    <p class="sub">One post-quantum approval key governs every fleet. There is no classic admin key anywhere in the system, so there is nothing classic to leak.</p></div>
+    <p class="sub">A 2-of-3 post-quantum signer set governs every fleet on the quorum governor. There is no classic admin key anywhere in the system, so there is nothing classic to leak, and one leaked signer is not enough.</p></div>
     <div class="keygrid">
       <section class="panel" style="margin:0">
-        <div class="panel-h"><div><h2>Current approval key</h2><p>Key B · active</p></div><span class="chip c-lime"><span class="dot" style="background:#7BAE2E"></span>Current</span></div>
+        <div class="panel-h"><div><h2>Approval quorum · live quorum demo fleet</h2><p>2-of-3 ML-DSA-65 signer set · governor CA4MUQMW…PFAF</p></div><span class="chip c-lime"><span class="dot" style="background:#7BAE2E"></span>Current</span></div>
         <div class="kv">
           <div class="row"><span class="k">Algorithm</span><span class="v">ML-DSA-65</span></div>
           <div class="row"><span class="k">Type</span><span class="v">Post-quantum signature</span></div>
+          <div class="row"><span class="k">Threshold</span><span class="v">2 of 3 distinct signers</span></div>
+          <div class="row"><span class="k">Quorum demo governor</span><span class="v mono" style="color:#1D4ED8">CA4MUQMW…PFAF</span></div>
           <div class="row"><span class="k">Proven-run governor</span><span class="v mono" style="color:#1D4ED8">CBXIJWXY…AX5EY</span></div>
           <div class="row"><span class="k">Classic admin key</span><span class="v">Does not exist</span></div>
         </div>
         <div style="padding:0 24px 20px"><button class="btn btn-s" id="rotateBtn">Rotate key</button></div>
-        <div class="gate" id="rotateGate"><b>Rotation is gated in this demo.</b> In the real console, rotating means signing the new key with the current ML-DSA-65 key; the old key dies the moment rotation lands. That exact flow is proven on testnet: <a href="https://stellar.expert/explorer/testnet/tx/d93f8946255c09f86fa6af246d8753b6f6298c152304f553e99ea082f3863bb5" target="_blank" rel="noopener">key A → B rotation tx</a>. An attacker rotation without the current key failed on-chain.</div>
+        <div class="gate" id="rotateGate"><b>Rotation is gated in this demo.</b> Rotating the signer set needs the current 2-of-3 quorum plus a countersignature from every new signer; old signers die the moment rotation lands, proven live in the quorum run. The single-key rotation flow is also proven on testnet: <a href="https://stellar.expert/explorer/testnet/tx/d93f8946255c09f86fa6af246d8753b6f6298c152304f553e99ea082f3863bb5" target="_blank" rel="noopener">key A → B rotation tx</a>. An attacker rotation without the current key failed on-chain.</div>
       </section>
       <section class="panel" style="margin:0">
         <div class="panel-h"><div><h2>Rotation history · proven run</h2><p>Governor CBXIJWXY…AX5EY · old keys die immediately</p></div></div>
@@ -405,20 +409,31 @@ body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   <div class="diff"><div class="box"><b>v1</b><span id="diffFrom">2 contracts now</span></div><span class="arrow">→</span><div class="box"><b>v2</b><span id="diffTo">after one flip</span></div></div>
   <div class="steps">
     <div class="step"><span class="sdot done" id="sd1">✓</span><div><b>Draft</b><p>Proposal bound to fleet tag + nonce</p></div></div>
-    <div class="step"><span class="sdot now" id="sd2">2</span><div><b>Sign with ML-DSA-65</b><p id="step2p">Domain-separated approval, verified on-chain</p></div></div>
+    <div class="step"><span class="sdot now" id="sd2">2</span><div><b>Collect 2-of-3 quorum</b><p id="step2p">Two distinct ML-DSA-65 approvals, verified on-chain</p></div></div>
     <div class="step"><span class="sdot todo" id="sd3">3</span><div><b>Flip the fleet</b><p id="step3p">One write. Both contracts move, state intact</p></div></div>
   </div>
   <div class="alert"><span aria-hidden="true">⛨</span><div><b>Wrong-key attempt rejected.</b> A classic-signed transaction carrying a wrong-key ML-DSA approval failed on-chain and nothing moved. <a class="mono" href="https://stellar.expert/explorer/testnet/tx/f2664cb4eff9d2f7ce89b69b40ccf3275c2d357ecdb2dec70ff26c033827e840" target="_blank" rel="noopener">f2664cb4…e840</a></div></div>
   <div class="livebox" id="liveBox">
-    <h3>Live on testnet · demo fleet</h3>
-    <p id="liveStatus">This live flip targets the fresh demo fleet (governor CCYTB3YF…NYWF7), separate from the proven run above; it is the flip shown in the recording. Connect Freighter to sign the classic transaction; the ML-DSA-65 approval is signed off-browser and pasted below. No wallet connected: Sign &amp; flip stays a labelled demo replay.</p>
+    <h3>Live on testnet · quorum demo fleet · 2-of-3</h3>
+    <p id="liveStatus">This live flip targets the fresh quorum demo fleet (governor CA4MUQMW…PFAF), separate from the proven run above; it is the flip shown in the recording. Connect Freighter to sign the classic transaction; two ML-DSA-65 approvals from distinct signers are signed off-browser and pasted below. No wallet connected: Sign &amp; flip stays a labelled demo replay.</p>
     <div class="rowbtns"><button class="btn btn-s" id="tagPayments">payments</button><button class="btn btn-s" id="tagVaults">vaults</button></div>
-    <p class="mono" id="pendingApproval" style="margin-top:10px">Reading live demo fleet state (governor CCYTB3YF…NYWF7)…</p>
-    <textarea id="sigPaste" rows="3" spellcheck="false" autocomplete="off"
-      placeholder="Paste ML-DSA-65 signature hex (6,618 characters), signed off-browser"
-      aria-label="ML-DSA-65 approval signature hex"
+    <p class="mono" id="pendingApproval" style="margin-top:10px">Reading live quorum demo fleet state (governor CA4MUQMW…PFAF)…</p>
+    <div class="rowbtns" style="margin-top:10px;align-items:center">
+      <label class="mono" for="sigIndex1">Signer</label>
+      <select id="sigIndex1" aria-label="First signer index" style="padding:6px;border:1px solid var(--line,#D8DEE9);border-radius:8px;font-family:inherit"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option></select>
+      <label class="mono" for="sigIndex2">+ signer</label>
+      <select id="sigIndex2" aria-label="Second signer index" style="padding:6px;border:1px solid var(--line,#D8DEE9);border-radius:8px;font-family:inherit"><option value="0">0</option><option value="1" selected>1</option><option value="2">2</option></select>
+      <span class="mono">2 distinct of 3 required</span>
+    </div>
+    <textarea id="sigPaste" rows="3" spellcheck="false" autocomplete="off" maxlength="6620"
+      placeholder="Paste first ML-DSA-65 signature hex (6,618 characters), signed off-browser"
+      aria-label="First ML-DSA-65 approval signature hex"
       style="width:100%;margin-top:10px;font-family:inherit;font-size:12px;padding:10px;border:1px solid var(--line,#D8DEE9);border-radius:10px;resize:vertical"></textarea>
-    <p class="mono" style="margin-top:8px">Seed stays off-browser. A wrong signature is rejected in simulation, labelled, nothing submitted.</p>
+    <textarea id="sigPaste2" rows="3" spellcheck="false" autocomplete="off" maxlength="6620"
+      placeholder="Paste second ML-DSA-65 signature hex (6,618 characters), signed off-browser"
+      aria-label="Second ML-DSA-65 approval signature hex"
+      style="width:100%;margin-top:8px;font-family:inherit;font-size:12px;padding:10px;border:1px solid var(--line,#D8DEE9);border-radius:10px;resize:vertical"></textarea>
+    <p class="mono" style="margin-top:8px">Seeds stay off-browser. One signature alone, a duplicate signer, or a wrong signature is rejected in simulation, labelled, nothing submitted.</p>
   </div>
   <div class="rejected">
     <h3>Rejected attempts · proven run</h3>
@@ -430,12 +445,12 @@ body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
     <button class="btn btn-s" id="simulateBtn">Simulate first</button>
     <button class="btn btn-p" id="signBtn">Sign &amp; flip</button>
   </div>
-  <p class="demonote" id="demoNote">Proven-run replay: this flip already happened on-chain in the full-story run (governor CBXIJWXY…AX5EY); signing here without a wallet replays that scene and sends no new transaction. With a wallet and pasted signature, Sign & flip instead flips the live demo fleet (governor CCYTB3YF…NYWF7).</p>
+  <p class="demonote" id="demoNote">Proven-run replay: this flip already happened on-chain in the full-story run (governor CBXIJWXY…AX5EY); signing here without a wallet replays that scene and sends no new transaction. With a wallet and two pasted quorum signatures, Sign & flip instead flips the live quorum demo fleet (governor CA4MUQMW…PFAF).</p>
 </aside>
 
 <div class="palette-wrap" id="paletteWrap" role="dialog" aria-modal="true" aria-label="Command palette">
   <div class="palette">
-    <input id="paletteInput" type="text" placeholder="Jump to fleet, proposal, tx…" aria-label="Search commands" autocomplete="off">
+    <input id="paletteInput" type="text" maxlength="100" placeholder="Jump to fleet, proposal, tx…" aria-label="Search commands" autocomplete="off">
     <div class="pitems" id="paletteItems"></div>
   </div>
 </div>
@@ -443,6 +458,7 @@ body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 <script>
 const EXPLORER="https://stellar.expert/explorer/testnet/tx/";
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const GOVERNOR="CBXIJWXYB3FSBZ4MZ2RHG44TR4K3CGDTOXLWAOHKF3XSAGW4RFTAX5EY";
 const entries=[
  {kind:"rejected",expect:"FAILED",icon:"✕",bg:"#FBE9E6",fg:"#B33724",title:"Old-key upgrade rejected",note:"failed on-chain · ledger 6,399,102",hash:"117d9415f5fda1d86b1d86d8ea4f9f441a547445a2c428a5d34cfe9d2731af66"},
@@ -457,7 +473,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
 function rowHTML(e,isNew){
  const v=verified[e.hash]?`<span class="verified" title="Verified live via Soroban RPC">● live</span>`:"";
- return `<a class="lrow${isNew?" new":""}" href="${EXPLORER}${e.hash}" target="_blank" rel="noopener"><span class="ic" style="background:${e.bg};color:${e.fg}">${e.icon}</span><span><b>${e.title}</b> <span class="when">· ${e.note}</span></span>${v}<span class="mono">${short(e.hash)}</span></a>`;
+ return `<a class="lrow${isNew?" new":""}" href="${EXPLORER}${esc(e.hash)}" target="_blank" rel="noopener"><span class="ic" style="background:${e.bg};color:${e.fg}">${e.icon}</span><span><b>${esc(e.title)}</b> <span class="when">· ${esc(e.note)}</span></span>${v}<span class="mono">${esc(short(e.hash))}</span></a>`;
 }
 function matches(e,f){return f==="all"||e.kind===f||(f==="flip"&&e.kind==="rotation"&&false)}
 function renderLedgers(newHash){
@@ -571,28 +587,28 @@ const TEMPLATES=[
   desc:"Yield vaults that must all move to patched code at once, or not at all.",
   instances:["vault-core","vault-strategy","vault-rewards"],tag:"vaults",
   from:{v:"v1",sub:"superseded",cls:""},to:{v:"v2",sub:"3 contracts live",cls:"live"},
-  flow:["Proposal bound to tag vaults + nonce","ML-DSA-65 approval verified on-chain","One write flipped all 3 vaults, state intact"],
+  flow:["Proposal bound to tag vaults + nonce","2-of-3 ML-DSA-65 quorum verified on-chain","One write flipped all 3 vaults, state intact"],
   honest:"Real fleet: proven full-story run, governor CBXIJWXY…AX5EY, already on v2. Instance names show template roles; the count and flip are on-chain.",
   action:"View fleet",act:()=>{selectFleet("vaults");$("#card-vaults").scrollIntoView({behavior:"smooth",block:"center"})}},
  {id:"payments",name:"Payments",letter:"P",cls:"amber",status:"On-chain · proposal open",statusCls:"c-amber",dot:"#D99A16",
   desc:"Payment contracts upgraded together so routing and settlement never drift apart.",
   instances:["payments-router","payments-settlement"],tag:"payments",
-  from:{v:"v1",sub:"2 contracts live",cls:""},to:{v:"v2",sub:"awaiting signature",cls:"next"},
-  flow:["Proposal bound to tag payments + nonce","Sign with ML-DSA-65, seed off-browser","One write flips both contracts, vaults untouched"],
-  honest:"Real fleet: proven run replay above, live flip runs on the fresh demo fleet (governor CCYTB3YF…NYWF7). Instance names show template roles.",
+  from:{v:"v1",sub:"2 contracts live",cls:""},to:{v:"v2",sub:"awaiting quorum",cls:"next"},
+  flow:["Proposal bound to tag payments + nonce","Two of three signers approve, seeds off-browser","One write flips both contracts, vaults untouched"],
+  honest:"Real fleet: created from the payments-v1 template on the quorum demo fleet (governor CA4MUQMW…PFAF, 2-of-3); proven run replay above. Instance names show template roles.",
   action:"Open proposal",act:()=>{selectFleet("payments");openDrawer()}},
  {id:"treasury",name:"Treasury",letter:"T",cls:"cobalt",status:"Template · demo only",statusCls:"c-grey",dot:"#8494AD",
   desc:"Treasury, payroll, grants and reserve contracts under one upgrade authority.",
   instances:["treasury-main","treasury-payroll","treasury-grants","treasury-reserve"],tag:"treasury",
   from:{v:"v1",sub:"template current",cls:"live"},to:{v:"v2",sub:"draft, not proposed",cls:"next"},
-  flow:["Draft proposal bound to tag treasury + nonce","ML-DSA-65 approval, seed off-browser","Governor flips all 4 together, or nothing moves"],
+  flow:["Draft proposal bound to tag treasury + nonce","2-of-3 ML-DSA-65 quorum, seeds off-browser","Governor flips all 4 together, or nothing moves"],
   honest:"Demo preset only: no treasury fleet is deployed on-chain and no proposal exists yet. Applying it previews structure and flow; it sends no transaction.",
   action:"Preview proposal flow",act:null},
  {id:"nft",name:"NFT collection",letter:"N",cls:"slate",status:"Template · demo only",statusCls:"c-grey",dot:"#8494AD",
   desc:"Collection, mint, royalties and marketplace contracts that version as one family.",
   instances:["collection-core","mint","royalties","marketplace","staking","metadata"],tag:"nft-collection",
   from:{v:"v1",sub:"template current",cls:"live"},to:{v:"v2",sub:"draft, not proposed",cls:"next"},
-  flow:["Draft proposal bound to tag nft-collection + nonce","ML-DSA-65 approval, seed off-browser","Governor flips all 6 together, state intact"],
+  flow:["Draft proposal bound to tag nft-collection + nonce","2-of-3 ML-DSA-65 quorum, seeds off-browser","Governor flips all 6 together, state intact"],
   honest:"Demo preset only: no NFT fleet is deployed on-chain and no proposal exists yet. Applying it previews structure and flow; it sends no transaction.",
   action:"Preview proposal flow",act:null}
 ];
@@ -613,9 +629,9 @@ function renderTplDetail(){
   <div class="dgrid">
    <div>
     <h3>${t.name} template ${tplApplied===t.id?'<span class="chip c-lime"><span class="dot" style="background:#7BAE2E"></span>Applied to preview</span>':""}</h3>
-    <p class="dsub">${t.desc} Every instance points at one shared reference, so one approval moves the whole family.</p>
+    <p class="dsub">${t.desc} Every instance points at one shared reference, so one quorum flip moves the whole family.</p>
     <div class="flowdiag" aria-label="Fleet structure">
-     <span class="fnode gov"><b>Governor</b><span>ML-DSA-65 approval</span></span><span class="arr">→</span>
+     <span class="fnode gov"><b>Governor</b><span>2-of-3 ML-DSA-65 quorum</span></span><span class="arr">→</span>
      <span class="fnode ref"><b>Shared reference</b><span>tag · ${t.tag}</span></span><span class="arr">→</span>
      <span class="fnode"><b>${t.instances.length} instances</b><span>state intact on flip</span></span>
     </div>
@@ -665,7 +681,7 @@ let pSel=0,pList=commands;
 function renderPalette(q=""){
  pList=commands.filter(c=>c.label.toLowerCase().includes(q.toLowerCase()));
  pSel=0;
- $("#paletteItems").innerHTML=pList.length?pList.map((c,i)=>`<button class="pitem${i===pSel?" sel":""}" data-i="${i}"><span class="ic">${c.icon}</span>${c.label}<small>${c.hint}</small></button>`).join(""):`<div class="empty">No matches.</div>`;
+ $("#paletteItems").innerHTML=pList.length?pList.map((c,i)=>`<button class="pitem${i===pSel?" sel":""}" data-i="${i}"><span class="ic">${esc(c.icon)}</span>${esc(c.label)}<small>${esc(c.hint)}</small></button>`).join(""):`<div class="empty">No matches.</div>`;
  $$(".pitem").forEach(el=>el.addEventListener("click",()=>runCommand(+el.dataset.i)));
 }
 function runCommand(i){const c=pList[i];if(!c)return;closePalette();c.run()}
@@ -734,18 +750,18 @@ async function verifyTx(hash,expect){
    deploy_fleet x2 -> upgrade. Existing governors hold key B,
    a fresh browser key cannot flip them, so never target them. */
 const TESTUDO_CONFIG={
- governor:"CCYTB3YFMGND2R7G27PS34RXPCQVDOQ4FYGAT4W3OTWRFGUII73NYWF7", // fresh demo fleet, fixed code
+ governor:"CA4MUQMWZE3VUR7ZEY5GN5UU4SIT7L6A7K3QFDIE7G4TTK3MUFX3PFAF", // fresh quorum demo fleet, 2-of-3, nonce 4 at deploy
  simSource:"GBM7XGZWS4RW7LZIVNZORTZG5YWHATARN2CEW3EZRZ6ZVJEKBN2WHUJB", // read-only simulation source
  rpcUrl:RPC,
  networkPassphrase:"Test SDF Network ; September 2015", // Stellar testnet
  explorerTx:EXPLORER,
  approvalSpecReady:true,
- governorWasm:"8df8a9814cba1727efb6fc218244ce455714997c185fc7f9cde12bc9a7b26855", // fixed code, stress lane
+ threshold:2, signerCount:3, signerSetSha256:"51c1bdfa89210ffdb1822fd836991ab0648db046535a865a90160184a83b2c74",
  fleetV1Wasm:"d001e8f99fd9da8ba864a4ca26aebbc13bbe6e101e08aa38ae60e2c77183c2df",
  fleetV2Wasm:"dc0d3190be2a8544bb06670fe65f4de91df28adba79d0b39cfdf1335275b98a1",
  fleetTag:"payments",
- instances:{vaults:["CBUKWKNBAUS52FRUYBWCRIRSO56AZ5SIT5DPQOQNXLQPH7QSUHKPPAAK","CBGLTOE2H76TLJGU4DP2RZCCMLMGB4ALCTHPQ6W7TTY2Z6TG34DUOOGR","CA6JHL22RJB7FEKV3ML35AEEMSMKTO3PFILKREREMDL2EUK4IIO2F2WM"],
-  payments:["CBIQAOHZPE2KSVWXYVLEYIE3IEA3WYAJ4PFVLGX6RDCGQVKNFOCY4FSZ","CA3FXLMCLW4AHXEBVD5UNVSTSHIEN3SJDNOW7YWCROXAOED5TTJIH46T"]}
+ instances:{vaults:["CDVJ4CNTDYJDSBQQDYPRRRG3L6A2LQBC4NKOPKN5F6JTQUYQE3T2K4NE","CCGEBY6IMWWYOU5UTROOCJO3E74PD4LHGSGCIV3ZNAZVB3E4ZMRFNSQG","CD7DWUNDADZAVR2Q7SMACJRI3ZVVPMOKTMG6JK3MO7IUCN3VTHKOWAHI"],
+  payments:["CATWKXHYMVGW7TKIWI3SLOOUT3RHGKVVJSZIBMIQD6FY2HJT6PS2FMKC","CCPE7LEBFDCSX7KWRSMIU6KDFVSGUSVD3GFQI3WC6FISCBOD3OWFKHXM"]}
 };
 /* Exact approval payloads (spec byte for byte):
    "testudo-<action>-v1:" || governorStrkey || ":" || tag || ":"
@@ -774,21 +790,21 @@ function setWalletUI(){
   st.className="chip c-grey";
   st.innerHTML='<span class="dot" style="background:#8494AD"></span>'+(wallet.installed===false?"Freighter not found · demo replay":"No wallet · demo replay");
   btn.textContent=wallet.installed===false?"Install Freighter":"Connect wallet";
-  $("#liveStatus").textContent="This live flip targets the fresh demo fleet (governor CCYTB3YF…NYWF7), separate from the proven run above; it is the flip shown in the recording. Connect Freighter to sign the classic transaction; the ML-DSA-65 approval is signed off-browser and pasted below. No wallet connected: Sign & flip stays a labelled demo replay.";
+  $("#liveStatus").textContent="This live flip targets the fresh quorum demo fleet (governor CA4MUQMW…PFAF), separate from the proven run above; it is the flip shown in the recording. Connect Freighter to sign the classic transaction; two ML-DSA-65 approvals from distinct signers are signed off-browser and pasted below. No wallet connected: Sign & flip stays a labelled demo replay.";
   return;
  }
  const wrongNet=wallet.network&&wallet.network!=="TESTNET";
  st.className="chip "+(wrongNet?"c-red":"c-lime");
- st.innerHTML='<span class="dot" style="background:'+(wrongNet?"#B33724":"#7BAE2E")+'"></span>'+shortAddr(wallet.address)+(wrongNet?" · wrong network":" · testnet");
+ st.innerHTML='<span class="dot" style="background:'+(wrongNet?"#B33724":"#7BAE2E")+'"></span>'+esc(shortAddr(wallet.address))+(wrongNet?" · wrong network":" · testnet");
  btn.textContent="Disconnect";
  $("#liveStatus").textContent=wrongNet
   ?"Wallet is on "+wallet.network+". Switch Freighter to Testnet; live signing is blocked on any other network."
   :(TESTUDO_CONFIG.approvalSpecReady
-    ?"Wallet connected on testnet. Paste the off-browser ML-DSA-65 signature, then Sign & flip submits the live demo fleet upgrade (governor CCYTB3YF…NYWF7). The seed never enters this browser."
+    ?"Wallet connected on testnet. Paste two off-browser ML-DSA-65 signatures from distinct signers, then Sign & flip submits the live quorum demo fleet upgrade (governor CA4MUQMW…PFAF). The seed never enters this browser."
     :"Wallet connected. Live flip is wired; switch to testnet to run it.");
  $("#demoNote").textContent=liveReady()
-  ?"Live demo fleet flow (governor CCYTB3YF…NYWF7). Freighter signs the classic transaction; the ML-DSA-65 seed never enters this browser, only the pasted signature does."
-  :"Proven-run replay: this flip already happened on-chain in the full-story run (governor CBXIJWXY…AX5EY); signing here without a wallet replays that scene and sends no new transaction. With a wallet and pasted signature, Sign & flip instead flips the live demo fleet (governor CCYTB3YF…NYWF7).";
+  ?"Live quorum demo fleet flow (governor CA4MUQMW…PFAF). Freighter signs the classic transaction; ML-DSA-65 seeds never enter this browser, only the pasted signatures do."
+  :"Proven-run replay: this flip already happened on-chain in the full-story run (governor CBXIJWXY…AX5EY); signing here without a wallet replays that scene and sends no new transaction. With a wallet and pasted signature, Sign & flip instead flips the live quorum demo fleet (governor CA4MUQMW…PFAF).";
 }
 
 /* Load Freighter API + stellar-sdk lazily from CDN.
@@ -800,7 +816,7 @@ function loadLibs(){
   try{out.freighter=await import("https://esm.sh/@stellar/freighter-api@6.0.1")}catch{}
   if(!window.StellarSdk){
    try{await new Promise((res,rej)=>{const sc=document.createElement("script");
-    sc.src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@16.4.1/dist/stellar-sdk.min.js";
+    sc.src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@16.4.1/dist/stellar-sdk.min.js";sc.integrity="sha384-jUdcl/oAJJEAi1n7McpPM10DEMm6Tt2D9ZSPv99MFPVzVh37STHxx2CQzJgMl3Q5";sc.crossOrigin="anonymous";
     sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}catch{}
   }
   out.sdk=window.StellarSdk||null;
@@ -818,7 +834,7 @@ async function freighterApi(){
  return libs.freighter||null;
 }
 async function connectWallet(){
- if(wallet.address){wallet.address=null;wallet.network=null;setWalletUI();toast("Wallet disconnected · demo replay");return}
+ if(wallet.address){wallet.address=null;wallet.network=null;$("#sigPaste").value="";$("#sigPaste2").value="";setWalletUI();toast("Wallet disconnected · demo replay");return}
  const btn=$("#walletBtn");btn.disabled=true;btn.textContent="Connecting…";
  try{
   const api=await freighterApi();
@@ -842,7 +858,7 @@ async function connectWallet(){
    ?"Connected "+shortAddr(wallet.address)+" · switch Freighter to Testnet"
    :"Wallet connected · "+shortAddr(wallet.address)+" · testnet");
  }catch(e){toast("Connect failed: "+(e&&e.message||e))}
- finally{btn.disabled=false;setWalletUI()}
+ finally{btn.disabled=false;setWalletUI();armIdle()}
 }
 $("#walletBtn").addEventListener("click",connectWallet);
 
@@ -868,29 +884,40 @@ async function readCall(method,args){
 async function refreshLiveState(){
  const S=await sdk();
  liveState.nonce=Number(await readCall("nonce"));
+ try{liveState.threshold=Number(await readCall("threshold"));liveState.signerCount=Number(await readCall("signer_count"))}catch{}
  const hex=v=>v?[...v].map(b=>b.toString(16).padStart(2,"0")).join(""):null;
  liveState.paymentsWasm=hex(await readCall("current_wasm",[S.nativeToScVal("payments",{type:"string"})]));
  liveState.vaultsWasm=hex(await readCall("current_wasm",[S.nativeToScVal("vaults",{type:"string"})]));
  const ver=h=>h===TESTUDO_CONFIG.fleetV1Wasm?"v1":h===TESTUDO_CONFIG.fleetV2Wasm?"v2":"unknown wasm";
  $("#pendingApproval").textContent=
-  "Pending approval · live demo fleet · upgrade "+TESTUDO_CONFIG.fleetTag+" → v2 · governor "+shortAddr(TESTUDO_CONFIG.governor)+
+  "Pending quorum approval · live quorum demo fleet · upgrade "+TESTUDO_CONFIG.fleetTag+" → v2 · governor "+shortAddr(TESTUDO_CONFIG.governor)+
+  " · quorum "+(liveState.threshold||2)+"-of-"+(liveState.signerCount||3)+
   " · wasm "+TESTUDO_CONFIG.fleetV2Wasm.slice(0,8)+"… · nonce "+liveState.nonce+
   " · payments now "+ver(liveState.paymentsWasm)+", vaults "+ver(liveState.vaultsWasm)+
-  ". Sign off-browser: pq-signer sign <seed> "+TESTUDO_CONFIG.governor+" "+TESTUDO_CONFIG.fleetTag+" "+
-  TESTUDO_CONFIG.fleetV2Wasm+" "+liveState.nonce;
+  ". Sign off-browser with two distinct signer seeds: pq-signer sign <seed-a> "+TESTUDO_CONFIG.governor+" "+TESTUDO_CONFIG.fleetTag+" "+
+  TESTUDO_CONFIG.fleetV2Wasm+" "+liveState.nonce+" and the same with <seed-b>; paste both, set their signer indices.";
  return liveState;
 }
-function pastedSignature(){
- const raw=$("#sigPaste").value.trim().toLowerCase().replace(/^0x/,"");
- if(!raw)throw new Error("Paste the ML-DSA-65 signature hex first (6,618 characters)");
- if(!/^[0-9a-f]+$/.test(raw))throw new Error("Signature is not hex");
- if(raw.length!==6618)throw new Error("Signature must be 6,618 hex characters (3,309 bytes), got "+raw.length);
+function pastedSignature(sel,label){
+ const raw=$(sel).value.trim().toLowerCase().replace(/^0x/,"");
+ if(!raw)throw new Error("Paste the "+label+" ML-DSA-65 signature hex first (6,618 characters); quorum needs two distinct signers");
+ if(!/^[0-9a-f]+$/.test(raw))throw new Error(label+" signature is not hex");
+ if(raw.length!==6618)throw new Error(label+" signature must be 6,618 hex characters (3,309 bytes), got "+raw.length);
  return _hexBytes(raw);
+}
+function pastedApprovals(S){
+ const i1=Number($("#sigIndex1").value),i2=Number($("#sigIndex2").value);
+ if(i1===i2)throw new Error("Duplicate signer index "+i1+": quorum needs two distinct signers, rejected before simulation");
+ const sig1=pastedSignature("#sigPaste","first"),sig2=pastedSignature("#sigPaste2","second");
+ const approval=(i,sig)=>S.xdr.ScVal.scvMap([
+  new S.xdr.ScMapEntry({key:S.xdr.ScVal.scvSymbol("signature"),val:S.xdr.ScVal.scvBytes(sig)}),
+  new S.xdr.ScMapEntry({key:S.xdr.ScVal.scvSymbol("signer_index"),val:S.xdr.ScVal.scvU32(i)})]);
+ return S.xdr.ScVal.scvVec([approval(i1,sig1),approval(i2,sig2)]);
 }
 async function upgradeTx(){
  const S=await sdk();
  await refreshLiveState(); // nonce read live immediately before building
- const signature=pastedSignature();
+ const approvals=pastedApprovals(S);
  const server=new S.rpc.Server(TESTUDO_CONFIG.rpcUrl);
  const account=await server.getAccount(wallet.address);
  const tx=new S.TransactionBuilder(account,{fee:S.BASE_FEE,networkPassphrase:TESTUDO_CONFIG.networkPassphrase})
@@ -898,10 +925,10 @@ async function upgradeTx(){
    S.nativeToScVal(TESTUDO_CONFIG.fleetTag,{type:"string"}),
    S.xdr.ScVal.scvBytes(_hexBytes(TESTUDO_CONFIG.fleetV2Wasm)),
    S.nativeToScVal(BigInt(liveState.nonce),{type:"u64"}),
-   S.xdr.ScVal.scvBytes(signature)))
+   approvals))
   .setTimeout(180).build();
  try{return await server.prepareTransaction(tx)} // simulation gate
- catch(e){throw new Error("Approval rejected in simulation, nothing submitted · "+(e&&e.message||e))}
+ catch(e){throw new Error("Quorum approval rejected in simulation, nothing submitted · "+(e&&e.message||e))}
 }
 async function signAndSubmit(preparedTx){
  const api=wallet.api||await freighterApi();
@@ -932,7 +959,7 @@ async function liveSimulate(){
  const btn=$("#simulateBtn");btn.disabled=true;btn.textContent="Simulating…";
  try{
   await upgradeTx();   // prepareTransaction simulates against live governor
-  toast("Simulation passed · approval verifies, flip would be atomic");
+  toast("Simulation passed · 2-of-3 quorum verifies, flip would be atomic");
  }catch(e){toast("Simulation: "+(e&&e.message||e))}
  finally{btn.disabled=false;btn.textContent="Simulate first"}
 }
@@ -942,11 +969,11 @@ async function liveFlip(){
  [btn,sim].forEach(b=>b.disabled=true);
  btn.textContent="Checking approval…";
  $("#sd2").className="sdot spin";$("#sd2").textContent="";
- $("#step2p").textContent="Verifying pasted ML-DSA-65 approval in simulation…";
+ $("#step2p").textContent="Verifying pasted 2-of-3 quorum in simulation…";
  try{
   const prepared=await upgradeTx();
   $("#sd2").className="sdot done";$("#sd2").textContent="✓";
-  $("#step2p").textContent="Approval verified in simulation · 3,309-byte ML-DSA-65 signature · nonce "+liveState.nonce;
+  $("#step2p").textContent="Quorum verified in simulation · two 3,309-byte ML-DSA-65 signatures · nonce "+liveState.nonce;
   $("#sd3").className="sdot spin";$("#sd3").textContent="";
   $("#step3p").textContent="Freighter signs the classic transaction, then submit…";
   btn.textContent="Waiting for Freighter…";
@@ -954,7 +981,7 @@ async function liveFlip(){
   btn.textContent="Submitted · confirming…";
   const result=await pollTx(hash);
   if(result.status==="SUCCESS"){
-   completeFlip({kind:"flip",expect:"SUCCESS",icon:"✓",bg:"#EAF6D8",fg:"#4C6B12",
+   $("#sigPaste").value="";$("#sigPaste2").value="";completeFlip({kind:"flip",expect:"SUCCESS",icon:"✓",bg:"#EAF6D8",fg:"#4C6B12",
     title:TESTUDO_CONFIG.fleetTag+" flipped v1 → v2 (live)",note:"live on testnet · just now",hash},
     "Live flip confirmed on testnet · "+short(hash));
    for(const [id,tag] of [["#tagPayments","payments"],["#tagVaults","vaults"]])$(id).addEventListener("click",()=>{TESTUDO_CONFIG.fleetTag=tag;refreshLiveState().catch(()=>{})});
@@ -973,7 +1000,21 @@ refreshLiveState().catch(()=>{});
  }
 }
 for(const [id,tag] of [["#tagPayments","payments"],["#tagVaults","vaults"]])$(id).addEventListener("click",()=>{TESTUDO_CONFIG.fleetTag=tag;refreshLiveState().catch(()=>{})});
-refreshLiveState().catch(()=>{$("#pendingApproval").textContent="Live demo fleet state (governor CCYTB3YF…NYWF7) unreachable from this browser; connect wallet and retry."});
+refreshLiveState().catch(()=>{$("#pendingApproval").textContent="Live quorum demo fleet state (governor CA4MUQMW…PFAF) unreachable from this browser; connect wallet and retry."});
+
+/* Login rules: signed out after 30 minutes of no activity.
+   No server session exists; this drops the wallet connection
+   and clears any pasted signature. Freighter keeps its own lock. */
+let idleTimer=null;
+function armIdle(){
+ clearTimeout(idleTimer);
+ if(!wallet.address)return;
+ idleTimer=setTimeout(()=>{
+  wallet.address=null;wallet.network=null;$("#sigPaste").value="";$("#sigPaste2").value="";
+  setWalletUI();toast("Signed out after 30 minutes of no activity · demo replay");
+ },30*60*1000);
+}
+["pointerdown","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,armIdle,{passive:true}));
 setWalletUI();
 
 </script>
