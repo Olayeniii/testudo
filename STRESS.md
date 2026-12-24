@@ -133,10 +133,10 @@ Secrets stay in `.local/` (gitignored, 0600), never printed/committed.
 
 ## TTL expiry lane — 2026-12-24
 
-Unit (separate module `contracts/governor/src/ttl_test.rs`, run in an
-isolated copy against the M-of-N governor code to avoid clobbering the
-parallel build; wire with one `mod ttl_test;` line next to `mod test;`):
-**3/3 new tests pass** (plus existing `extend_ttl_and_deploy_auth`).
+Unit (module `contracts/governor/src/ttl_test.rs`, wired via
+`mod ttl_test;` next to `mod test;` in `contracts/governor/src/lib.rs`):
+**3/3 TTL tests pass** (15/15 governor tests total, incl. existing
+`extend_ttl_and_deploy_auth`).
 
 - `ttl_extend_increases_live_until`: instance TTL 4095 -> 600000 after
   permissionless `extend_ttl("vaults", 600000, 600000)`.
