@@ -28,6 +28,7 @@ button{font-family:inherit;cursor:pointer}
 .btn-p{background:#1D4ED8;color:#fff;box-shadow:0 4px 14px rgba(29,78,216,.28)}
 .btn-p:hover{background:#1A45BE}.btn-p[disabled]{opacity:.65;cursor:wait}
 .btn-s{background:#fff;border-color:#D5DEEA;color:#131A26}.btn-s:hover{background:#F4F7FC}
+.btn.tag-on{background:#1D4ED8;border-color:#1D4ED8;color:#fff}
 .chip{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap;font-size:12px;padding:5px 11px;border-radius:999px}
 .dot{width:7px;height:7px;border-radius:50%;flex:none}
 .c-lime{background:#EAF6D8;color:#4C6B12}.c-amber{background:#FBF0DC;color:#96660F}
@@ -404,19 +405,19 @@ body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 <aside class="drawer" id="drawer" aria-label="Open proposal">
   <div class="dhead"><span class="tag" id="drawerTag">Open proposal · demo replay</span><button class="x" id="drawerClose" aria-label="Close proposal">✕</button></div>
-  <h2>Upgrade payments v1 → v2</h2>
-  <p class="desc">Flips both payments contracts together in one write. vaults is untouched. No classic admin key exists to leak.</p>
-  <div class="diff"><div class="box"><b>v1</b><span id="diffFrom">2 contracts now</span></div><span class="arrow">→</span><div class="box"><b>v2</b><span id="diffTo">after one flip</span></div></div>
+  <h2 id="drawerTitle">Upgrade vaults v1 → v2</h2>
+  <p class="desc" id="drawerDesc">Flips all 3 vaults contracts together in one write. payments is untouched. No classic admin key exists to leak.</p>
+  <div class="diff"><div class="box"><b>v1</b><span id="diffFrom">3 contracts now</span></div><span class="arrow">→</span><div class="box"><b>v2</b><span id="diffTo">after one flip</span></div></div>
   <div class="steps">
     <div class="step"><span class="sdot done" id="sd1">✓</span><div><b>Draft</b><p>Proposal bound to fleet tag + nonce</p></div></div>
     <div class="step"><span class="sdot now" id="sd2">2</span><div><b>Collect 2-of-3 quorum</b><p id="step2p">Two distinct ML-DSA-65 approvals, verified on-chain</p></div></div>
-    <div class="step"><span class="sdot todo" id="sd3">3</span><div><b>Flip the fleet</b><p id="step3p">One write. Both contracts move, state intact</p></div></div>
+    <div class="step"><span class="sdot todo" id="sd3">3</span><div><b>Flip the fleet</b><p id="step3p">One write. All 3 contracts move, state intact</p></div></div>
   </div>
   <div class="alert"><span aria-hidden="true">⛨</span><div><b>Wrong-key attempt rejected.</b> A classic-signed transaction carrying a wrong-key ML-DSA approval failed on-chain and nothing moved. <a class="mono" href="https://stellar.expert/explorer/testnet/tx/f2664cb4eff9d2f7ce89b69b40ccf3275c2d357ecdb2dec70ff26c033827e840" target="_blank" rel="noopener">f2664cb4…e840</a></div></div>
   <div class="livebox" id="liveBox">
     <h3>Live on testnet · quorum demo fleet · 2-of-3</h3>
     <p id="liveStatus">This live flip targets the fresh quorum demo fleet (governor CA4MUQMW…PFAF), separate from the proven run above; it is the flip shown in the recording. Connect Freighter to sign the classic transaction; two ML-DSA-65 approvals from distinct signers are signed off-browser and pasted below. No wallet connected: Sign &amp; flip stays a labelled demo replay.</p>
-    <div class="rowbtns"><button class="btn btn-s" id="tagPayments">payments</button><button class="btn btn-s" id="tagVaults">vaults</button></div>
+    <div class="rowbtns" role="group" aria-label="Live fleet tag"><button class="btn btn-s tag-on" id="tagVaults" aria-pressed="true">vaults</button><button class="btn btn-s" id="tagPayments" aria-pressed="false">payments</button></div>
     <p class="mono" id="pendingApproval" style="margin-top:10px">Reading live quorum demo fleet state (governor CA4MUQMW…PFAF)…</p>
     <div class="rowbtns" style="margin-top:10px;align-items:center">
       <label class="mono" for="sigIndex1">Signer</label>
@@ -549,9 +550,10 @@ $("#signBtn").addEventListener("click",()=>{
 function completeFlip(liveEntry,liveToast){
  flipped=true;
  $("#sd3").className="sdot done";$("#sd3").textContent="✓";
- $("#step3p").textContent="Both contracts moved together, state intact";
+ const liveCount=liveEntry?TESTUDO_CONFIG.instances[TESTUDO_CONFIG.fleetTag].length:2;
+ $("#step3p").textContent="All "+liveCount+" contracts moved together, state intact";
  const tag=$("#drawerTag");tag.textContent="Executed · demo flow";tag.classList.add("done");
- $("#diffFrom").textContent="superseded";$("#diffTo").textContent="2 contracts live";
+ $("#diffFrom").textContent="superseded";$("#diffTo").textContent=liveCount+" contracts live";
  const btn=$("#signBtn");btn.disabled=false;btn.textContent="View in History";
  const sim=$("#simulateBtn");sim.disabled=false;sim.textContent="Close";
  sim.onclick=closeDrawer;
@@ -672,7 +674,7 @@ const commands=[
  {label:"Keys",hint:"View",icon:"⚷",run:()=>showView("keys")},
  {label:"vaults fleet",hint:"Fleet · v2 Current",icon:"V",run:()=>{showView("fleet");selectFleet("vaults")}},
  {label:"payments fleet",hint:"Fleet · proposal",icon:"P",run:()=>{showView("fleet");selectFleet("payments");openDrawer()}},
- {label:"Upgrade payments v1 → v2",hint:"Open proposal",icon:"◆",run:()=>{showView("fleet");openDrawer()}},
+ {label:"Open upgrade proposal",hint:"Drawer · selected live tag",icon:"◆",run:()=>{showView("fleet");openDrawer()}},
  {label:"Fleet templates",hint:"Vaults · Payments · Treasury · NFT",icon:"▦",run:()=>{showView("fleet");$("#templates").scrollIntoView({behavior:"smooth"})}},
  {label:"Connect wallet",hint:"Freighter · testnet",icon:"⬡",run:()=>connectWallet()},
  {label:"Copy governor contract ID",hint:"CBXIJWXY…AX5EY",icon:"⧉",run:async()=>{try{await navigator.clipboard.writeText(GOVERNOR);toast("Governor contract ID copied")}catch{toast(GOVERNOR)}}}
@@ -759,7 +761,7 @@ const TESTUDO_CONFIG={
  threshold:2, signerCount:3, signerSetSha256:"51c1bdfa89210ffdb1822fd836991ab0648db046535a865a90160184a83b2c74",
  fleetV1Wasm:"d001e8f99fd9da8ba864a4ca26aebbc13bbe6e101e08aa38ae60e2c77183c2df",
  fleetV2Wasm:"dc0d3190be2a8544bb06670fe65f4de91df28adba79d0b39cfdf1335275b98a1",
- fleetTag:"payments",
+ fleetTag:"vaults", // recording order: vaults flips first (nonce 4), then payments (nonce 5)
  instances:{vaults:["CDVJ4CNTDYJDSBQQDYPRRRG3L6A2LQBC4NKOPKN5F6JTQUYQE3T2K4NE","CCGEBY6IMWWYOU5UTROOCJO3E74PD4LHGSGCIV3ZNAZVB3E4ZMRFNSQG","CD7DWUNDADZAVR2Q7SMACJRI3ZVVPMOKTMG6JK3MO7IUCN3VTHKOWAHI"],
   payments:["CATWKXHYMVGW7TKIWI3SLOOUT3RHGKVVJSZIBMIQD6FY2HJT6PS2FMKC","CCPE7LEBFDCSX7KWRSMIU6KDFVSGUSVD3GFQI3WC6FISCBOD3OWFKHXM"]}
 };
@@ -984,7 +986,7 @@ async function liveFlip(){
    $("#sigPaste").value="";$("#sigPaste2").value="";completeFlip({kind:"flip",expect:"SUCCESS",icon:"✓",bg:"#EAF6D8",fg:"#4C6B12",
     title:TESTUDO_CONFIG.fleetTag+" flipped v1 → v2 (live)",note:"live on testnet · just now",hash},
     "Live flip confirmed on testnet · "+short(hash));
-   for(const [id,tag] of [["#tagPayments","payments"],["#tagVaults","vaults"]])$(id).addEventListener("click",()=>{TESTUDO_CONFIG.fleetTag=tag;refreshLiveState().catch(()=>{})});
+   for(const [id,tag] of [["#tagVaults","vaults"],["#tagPayments","payments"]])$(id).addEventListener("click",()=>setLiveTag(tag));
 refreshLiveState().catch(()=>{});
    return;
   }
@@ -999,7 +1001,19 @@ refreshLiveState().catch(()=>{});
   if(!flipped){btn.disabled=false;sim.disabled=false;btn.textContent="Sign & flip"}
  }
 }
-for(const [id,tag] of [["#tagPayments","payments"],["#tagVaults","vaults"]])$(id).addEventListener("click",()=>{TESTUDO_CONFIG.fleetTag=tag;refreshLiveState().catch(()=>{})});
+function setLiveTag(tag){
+ TESTUDO_CONFIG.fleetTag=tag;
+ const other=tag==="vaults"?"payments":"vaults";
+ const n=TESTUDO_CONFIG.instances[tag].length;
+ $("#drawerTitle").textContent="Upgrade "+tag+" v1 \u2192 v2";
+ $("#drawerDesc").textContent="Flips all "+n+" "+tag+" contracts together in one write. "+other+" is untouched. No classic admin key exists to leak.";
+ if(!flipped){$("#diffFrom").textContent=n+" contracts now";$("#diffTo").textContent="after one flip";
+  $("#step3p").textContent="One write. All "+n+" contracts move, state intact";}
+ for(const [id,t] of [["#tagVaults","vaults"],["#tagPayments","payments"]]){
+  $(id).classList.toggle("tag-on",t===tag);$(id).setAttribute("aria-pressed",String(t===tag));}
+ refreshLiveState().catch(()=>{$("#pendingApproval").textContent="Live quorum demo fleet state (governor CA4MUQMW\u2026PFAF) unreachable from this browser; connect wallet and retry."});
+}
+for(const [id,tag] of [["#tagVaults","vaults"],["#tagPayments","payments"]])$(id).addEventListener("click",()=>setLiveTag(tag));
 refreshLiveState().catch(()=>{$("#pendingApproval").textContent="Live quorum demo fleet state (governor CA4MUQMW…PFAF) unreachable from this browser; connect wallet and retry."});
 
 /* Login rules: signed out after 30 minutes of no activity.
