@@ -86,7 +86,7 @@ Four labelled runs appear in this README. They are four separate testnet governo
 - **Proven full-story run:** governor [`CBXIJWXYB3FSBZ4MZ2RHG44TR4K3CGDTOXLWAOHKF3XSAGW4RFTAX5EY`](https://stellar.expert/explorer/testnet/contract/CBXIJWXYB3FSBZ4MZ2RHG44TR4K3CGDTOXLWAOHKF3XSAGW4RFTAX5EY). The run the console ledger shows.
 - **Stress run:** governor [`CCHN3LX2A23USZZI7GMPUHS35B6JP4JZWQ6USOQB3IJLP4YL6ZOFROZ3`](https://stellar.expert/explorer/testnet/contract/CCHN3LX2A23USZZI7GMPUHS35B6JP4JZWQ6USOQB3IJLP4YL6ZOFROZ3). The proof table below, on the fixed code.
 - **Quorum run:** governor [`CDZA4NUK6TQUKAZ76ZMI74WIEJ5GTE5LKFLX6M72OPGEEBFMKREZ5ULU`](https://stellar.expert/explorer/testnet/contract/CDZA4NUK6TQUKAZ76ZMI74WIEJ5GTE5LKFLX6M72OPGEEBFMKREZ5ULU). The 2-of-3 proof run, templates vaults/payments/game, final nonce 8.
-- **Live demo fleet:** governor [`CA4MUQMWZE3VUR7ZEY5GN5UU4SIT7L6A7K3QFDIE7G4TTK3MUFX3PFAF`](https://stellar.expert/explorer/testnet/contract/CA4MUQMWZE3VUR7ZEY5GN5UU4SIT7L6A7K3QFDIE7G4TTK3MUFX3PFAF). Fresh 2-of-3 quorum fleet: `vaults` (3 contracts) and `payments` (2 contracts) on v1 via templates, no flip yet by design: the flip happens live in the recording.
+- **Live demo fleet:** governor [`CA4MUQMWZE3VUR7ZEY5GN5UU4SIT7L6A7K3QFDIE7G4TTK3MUFX3PFAF`](https://stellar.expert/explorer/testnet/contract/CA4MUQMWZE3VUR7ZEY5GN5UU4SIT7L6A7K3QFDIE7G4TTK3MUFX3PFAF). Fresh 2-of-3 quorum fleet: `vaults` (3 contracts, flipped to v2 live in the recording) and `payments` (2 contracts, still v1, untouched by that flip).
 
 ## Proof, not promises
 
@@ -130,7 +130,7 @@ The console ledger replays this earlier run from its starting point (vaults v2, 
 
 ### Live demo fleet (governor `CA4MUQMW…PFAF`)
 
-Fresh fleet for the recording. No flip yet by design; the video flips it live, so do not expect the proof transactions above under this governor.
+The recording flips `vaults` live on this fleet (nonce 4 to 5, transaction 250fe0fd...3e38); `payments` stays on v1, which is the isolation proof. Do not expect the proof transactions above under this governor.
 
 ## The demo, scene by scene
 
@@ -189,7 +189,7 @@ cargo build --release -p pq-signer    # off-chain ML-DSA-65 signer
 node scripts/quorum.mjs               # fresh testnet deploy + quorum attack suite
 ```
 
-The quorum script deploys its own governor and fleets on testnet and runs single-signer, duplicate, non-member, replay, cross-action/tag, and rotation attacks against them (see PROOFS.md / STRESS.md). Secrets are generated locally into a gitignored folder and never printed. The console needs no keys: open https://testudo.iyforge.xyz, or serve `console/index.html` as a static file.
+The quorum script deploys its own governor and fleets on testnet and runs single-signer, duplicate, non-member, replay, cross-action/tag, and rotation attacks against them (see PROOFS.md). Secrets are generated locally into a gitignored folder and never printed. The console needs no keys: open https://testudo.iyforge.xyz, or serve `console/index.html` as a static file.
 
 ## Repository map
 
