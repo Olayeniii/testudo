@@ -8,7 +8,7 @@
 
 [**Try it live →** testudo.iyforge.xyz](https://testudo.iyforge.xyz) · [Proof transactions](#proof-not-promises) · [Architecture](#architecture) · [Check it yourself](#check-it-yourself)
 
-![Stellar Hacks Full Orbit](https://img.shields.io/badge/Stellar%20Hacks-Full%20Orbit-021129?style=flat-square) ![CAP-85](https://img.shields.io/badge/CAP--85-executable%20references-3B5BDB?style=flat-square) ![CAP-87](https://img.shields.io/badge/CAP--87-ML--DSA-5C940D?style=flat-square) ![No classic admin key](https://img.shields.io/badge/classic%20admin%20key-none%20%E2%9C%93-2F7A55?style=flat-square) ![Tests 12/12](https://img.shields.io/badge/tests-12%2F12-2F7A55?style=flat-square)
+![Stellar Hacks Full Orbit](https://img.shields.io/badge/Stellar%20Hacks-Full%20Orbit-021129?style=flat-square) ![CAP-85](https://img.shields.io/badge/CAP--85-executable%20references-3B5BDB?style=flat-square) ![CAP-87](https://img.shields.io/badge/CAP--87-ML--DSA-5C940D?style=flat-square) ![No classic admin key](https://img.shields.io/badge/classic%20admin%20key-none%20%E2%9C%93-2F7A55?style=flat-square) ![Tests 15/15](https://img.shields.io/badge/tests-15%2F15-2F7A55?style=flat-square)
 
 </div>
 
@@ -74,17 +74,18 @@ Each of those is a contract code path with a transaction below, not a claim in a
 | **Working product (30)** | Live console at [testudo.iyforge.xyz](https://testudo.iyforge.xyz), live demo fleet on testnet, flip shown in the recording. Every claim below is a clickable transaction, rejections first. |
 | **Innovation (25)** | CAP-85 executable references governed by CAP-87 ML-DSA verification. No classic admin key anywhere in the upgrade path, not a multisig around one. |
 | **Market fit (25)** | Multi-contract teams and treasury operators who already pay for multisigs, timelocks, and ceremony to protect upgrade authority. Testudo removes the weakest link and upgrades atomically. |
-| **Code quality (20)** | 12/12 quorum tests plus the prior stress suite from a fresh clone, 18 failed attacks with nonce pinned, two self-found breaks fixed and re-attacked. |
+| **Code quality (20)** | 15/15 tests (12 quorum + 3 TTL) plus the prior stress suite from a fresh clone, 18 failed attacks with nonce pinned, two self-found breaks fixed and re-attacked. |
 
 ---
 
 ## Try it
 
-Three labelled runs appear in this README. They are three separate testnet governors; do not read one run's transactions as another's.
+Four labelled runs appear in this README. They are four separate testnet governors; do not read one run's transactions as another's.
 
 - **Console:** https://testudo.iyforge.xyz — replays the proven full-story run, and can flip the live demo fleet with a connected testnet wallet plus pasted off-browser quorum signatures.
 - **Proven full-story run:** governor [`CBXIJWXYB3FSBZ4MZ2RHG44TR4K3CGDTOXLWAOHKF3XSAGW4RFTAX5EY`](https://stellar.expert/explorer/testnet/contract/CBXIJWXYB3FSBZ4MZ2RHG44TR4K3CGDTOXLWAOHKF3XSAGW4RFTAX5EY). The run the console ledger shows.
 - **Stress run:** governor [`CCHN3LX2A23USZZI7GMPUHS35B6JP4JZWQ6USOQB3IJLP4YL6ZOFROZ3`](https://stellar.expert/explorer/testnet/contract/CCHN3LX2A23USZZI7GMPUHS35B6JP4JZWQ6USOQB3IJLP4YL6ZOFROZ3). The proof table below, on the fixed code.
+- **Quorum run:** governor [`CDZA4NUK6TQUKAZ76ZMI74WIEJ5GTE5LKFLX6M72OPGEEBFMKREZ5ULU`](https://stellar.expert/explorer/testnet/contract/CDZA4NUK6TQUKAZ76ZMI74WIEJ5GTE5LKFLX6M72OPGEEBFMKREZ5ULU). The 2-of-3 proof run, templates vaults/payments/game, final nonce 8.
 - **Live demo fleet:** governor [`CA4MUQMWZE3VUR7ZEY5GN5UU4SIT7L6A7K3QFDIE7G4TTK3MUFX3PFAF`](https://stellar.expert/explorer/testnet/contract/CA4MUQMWZE3VUR7ZEY5GN5UU4SIT7L6A7K3QFDIE7G4TTK3MUFX3PFAF). Fresh 2-of-3 quorum fleet: `vaults` (3 contracts) and `payments` (2 contracts) on v1 via templates, no flip yet by design: the flip happens live in the recording.
 
 ## Proof, not promises
@@ -107,6 +108,22 @@ Every claim in this table is a real testnet transaction from the stress run, on 
 
 18 failed attacks in a row did not move the approval nonce. The next legitimate approval landed at the same nonce.
 
+### Quorum run (governor `CDZA4NUK…EEBFMKREZ5ULU`)
+
+The 2-of-3 run behind the headline claim. One signer is not enough, and neither is the same signer twice.
+
+| What happened | Result | Transaction |
+|---|---|---|
+| Single signer tries to upgrade | Rejected on-chain, 1 of 2 required | [tx](https://stellar.expert/explorer/testnet/tx/486100b3b5c662ac1dc123df3ab8d4ade4e2a96b7d1fb9fe3000f75640f05cf2) |
+| Same signer counted twice | Rejected on-chain | [tx](https://stellar.expert/explorer/testnet/tx/f573c13ef15f40f66970c80b777191356f3bed1be1d39ff1cc67b77f8087da6b) |
+| Non-member claiming a signer slot | Rejected on-chain | [tx](https://stellar.expert/explorer/testnet/tx/104fbe3329aed9594b6f548ef37f8fada05a04378898189f34c4c13f6e65b2f6) |
+| Quorum approval for `vaults` reused on `payments` | Rejected on-chain | [tx](https://stellar.expert/explorer/testnet/tx/64283762f2214fdb2e9bb30dcfa31ae91f89214d05381dbd590743d19a4b1a1b) |
+| Valid 2-of-3 quorum flips `vaults` v1 → v2 | All 3 moved together, `payments` untouched | [tx](https://stellar.expert/explorer/testnet/tx/d4c683e92068cb4257fadb9c515204649c270d7136da3f428794a90fcc0dfcdb) |
+| Spent quorum approval replayed | Rejected on-chain | [tx](https://stellar.expert/explorer/testnet/tx/aac3b23c316d5770e4510b52df19be61ffd166371c3d6bb476abc4e2cbaf75ab) |
+| Signer rotation under quorum + all new countersignatures | Succeeded; old signers dead immediately | [tx](https://stellar.expert/explorer/testnet/tx/3fdad4ccd5372ea0b92093b4b224e4c3d4e59c8e69085d3700da5d71dabd02f8) |
+
+Full table, including cross-action reuse and rotation attacks, in `PROOFS.md`.
+
 ### Proven full-story run (governor `CBXIJWXY…AX5EY`)
 
 The console ledger replays this earlier run from its starting point (vaults v2, payments proposal open on v1): wrong-key, attacker-rotation, and old-key rejections, key rotation A to B, and both fleet flips, each hash-linked in the console History view.
@@ -119,8 +136,8 @@ Fresh fleet for the recording. No flip yet by design; the video flips it live, s
 
 ![Proposal drawer with wrong-key rejection](readme-assets/proposal-drawer.png)
 
-1. **The heist fails.** A classic-signed transaction carrying a wrong-key ML-DSA approval is submitted. It fails on-chain. Nothing moves. There is no classic upgrade path for a stolen key to use.
-2. **The save.** The real approval, signed off-browser so the seed never touches the console, is pasted in and simulated first. Simulation passes only if the signature verifies.
+1. **The heist fails.** A wrong-seed pair and a single signer both try to approve an upgrade. Both are rejected. Nothing moves. There is no classic upgrade path for a stolen key to use.
+2. **The save.** The real 2-of-3 approvals, signed off-browser so the seeds never touch the console, are pasted in and simulated first. Simulation passes only if both signatures verify.
 3. **The flip.** Sign and submit. One write flips the fleet reference; every contract in the fleet runs v2 on its next call, state intact, the other fleet untouched. The real transaction hash lands in the console History.
 4. **The proof.** Rotation and replay rejections from the proven run, each hash-linked to stellar.expert.
 
@@ -166,7 +183,7 @@ The design split is deliberate: the signer proposes, the chain decides. Signatur
 
 ```bash
 git clone https://github.com/Olayeniii/testudo && cd testudo
-cargo test -p testudo-governor        # 12/12 quorum tests
+cargo test -p testudo-governor        # 15/15 tests (12 quorum + 3 TTL)
 stellar contract build
 cargo build --release -p pq-signer    # off-chain ML-DSA-65 signer
 node scripts/quorum.mjs               # fresh testnet deploy + quorum attack suite
@@ -224,7 +241,7 @@ Attacked hard on testnet; full results with transaction evidence in `PROOFS.md`.
 - Working product: live console, live demo fleet, flip shown in the recording, every claim a clickable transaction.
 - Innovation: CAP-85 fleet references governed by CAP-87 ML-DSA verification, no classic admin key anywhere.
 - Market fit: multi-contract teams and treasury operators who already pay to protect upgrade authority.
-- Code quality: 12/12 quorum tests, quorum/stress suites reproducible from a fresh clone, two self-found breaks fixed and re-attacked.
+- Code quality: 15/15 tests (12 quorum + 3 TTL), quorum/stress suites reproducible from a fresh clone, two self-found breaks fixed and re-attacked.
 
 ## Builder
 
