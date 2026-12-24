@@ -831,9 +831,13 @@ function loadLibs(){
    official @stellar/freighter-api postMessage bridge. Responses are
    {address|network|signedTxXdr, error} shaped in both. */
 async function freighterApi(){
- if(window.freighterApi&&typeof window.freighterApi.requestAccess==="function")return window.freighterApi;
+ if(window.freighterApi&&(typeof window.freighterApi.requestAccess==="function"||typeof window.freighterApi.setAllowed==="function"||typeof window.freighterApi.getAddress==="function"))return window.freighterApi;
  const libs=await loadLibs();
- return libs.freighter||null;
+ const m=libs.freighter||null;
+ if(!m)return null;
+ if(typeof m.requestAccess==="function")return m;
+ if(m.default&&typeof m.default.requestAccess==="function")return m.default;
+ return m;
 }
 async function connectWallet(){
  if(wallet.address){wallet.address=null;wallet.network=null;$("#sigPaste").value="";$("#sigPaste2").value="";setWalletUI();toast("Wallet disconnected · demo replay");return}
@@ -847,7 +851,11 @@ async function connectWallet(){
   if(api.isConnected){const c=await api.isConnected();
    wallet.installed=!!(c&&(c.isConnected??c))&&!(c&&c.error);
    if(!wallet.installed){setWalletUI();toast("Freighter not found. Install it, then connect; demo replay meanwhile");return}}
-  const acc=await api.requestAccess();
+  let acc=null;
+  if(typeof api.requestAccess==="function")acc=await api.requestAccess();
+  else if(typeof api.setAllowed==="function"){await api.setAllowed();acc=api.getAddress?await api.getAddress():null}
+  else if(typeof api.getAddress==="function")acc=await api.getAddress();
+  else throw new Error("Freighter API incompatible, update Freighter");
   if(acc&&acc.error)throw new Error(acc.error.message||"Access declined");
   wallet.address=(acc&&(acc.address||acc.publicKey))||null;
   if(!wallet.address&&api.getAddress){const g=await api.getAddress();wallet.address=g&&g.address}
