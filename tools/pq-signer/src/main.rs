@@ -19,6 +19,9 @@ use std::io::Read;
 const CONTEXT: &[u8] = b"testudo-upgrade-v1";
 const CREATE_CONTEXT: &[u8] = b"testudo-create-fleet-v1";
 const ROTATE_CONTEXT: &[u8] = b"testudo-rotate-key-v1";
+const ROTATE_SIGNERS_CONTEXT: &[u8] = b"testudo-rotate-signers-v2";
+const TEMPLATE_CONTEXT: &[u8] = b"testudo-register-template-v1";
+const FROM_TEMPLATE_CONTEXT: &[u8] = b"testudo-create-from-template-v1";
 
 fn hex_encode(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
@@ -112,8 +115,37 @@ fn main() {
                 .expect("sign");
             println!("{}", hex_encode(&signature.encode()));
         }
+
+        Some(cmd @ ("sign-template" | "sign-from-template")) => {
+            // sign-template <seed> <gov> <name> <wasm-hex> <nonce>
+            // sign-from-template <seed> <gov> <tag> <template> <wasm-hex> <nonce>
+            let signer = load_signer(&args[2]); let governor=&args[3];
+            let (domain,context,parts,nonce):(&[u8],&[u8],Vec<Vec<u8>>,u64)=if cmd=="sign-template"{
+              (b"testudo-register-template-v1:",TEMPLATE_CONTEXT,vec![args[4].as_bytes().to_vec(),hex_decode(&args[5])],args[6].parse().unwrap())
+            } else {
+              (b"testudo-create-from-template-v1:",FROM_TEMPLATE_CONTEXT,vec![args[4].as_bytes().to_vec(),args[5].as_bytes().to_vec(),hex_decode(&args[6])],args[7].parse().unwrap())
+            };
+            let mut payload=Vec::new();payload.extend_from_slice(domain);payload.extend_from_slice(governor.as_bytes());
+            for part in &parts{payload.push(b':');payload.extend_from_slice(part);}
+            payload.push(b':');payload.extend_from_slice(&nonce.to_be_bytes());
+            println!("{}",hex_encode(&signer.sign_deterministic(&payload,context).expect("sign").encode()));
+        }
+        Some("sign-rotate-signers") => {
+            // sign-rotate-signers <seed> <gov> <threshold> <nonce> <new-seed-file>...
+            // Any current or new signer runs this; payload binds full new set.
+            let signer=load_signer(&args[2]);let governor=&args[3];
+            let threshold:u32=args[4].parse().unwrap();let nonce:u64=args[5].parse().unwrap();
+            let new_seeds=&args[6..];assert!(!new_seeds.is_empty());
+            let mut payload=Vec::new();payload.extend_from_slice(b"testudo-rotate-signers-v2:");
+            payload.extend_from_slice(governor.as_bytes());
+            payload.push(b':');payload.extend_from_slice(&threshold.to_be_bytes());
+            payload.push(b':');payload.extend_from_slice(&(new_seeds.len() as u32).to_be_bytes());
+            for f in new_seeds{payload.push(b':');payload.extend_from_slice(&load_signer(f).verifying_key().encode());}
+            payload.push(b':');payload.extend_from_slice(&nonce.to_be_bytes());
+            println!("{}",hex_encode(&signer.sign_deterministic(&payload,ROTATE_SIGNERS_CONTEXT).expect("sign").encode()));
+        }
         _ => {
-            eprintln!("usage: pq-signer keygen|pubkey <seed-file> | sign|sign-create <seed-file> <governor> <tag> <wasm-hash-hex> <nonce> | sign-rotate <seed-file> <governor> <new-seed-file> <nonce>");
+            eprintln!("usage: pq-signer keygen|pubkey <seed-file> | sign|sign-create <seed-file> <governor> <tag> <wasm-hash-hex> <nonce> | sign-rotate-signers <seed> <gov> <threshold> <nonce> <new-seed>... | sign-template/sign-from-template ...");
             std::process::exit(2);
         }
     }

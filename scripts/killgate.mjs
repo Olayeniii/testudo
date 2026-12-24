@@ -1,3 +1,4 @@
+// SUPERSEDED ABI (single-key governor): historical proof driver, will not run against quorum governor. See scripts/quorum.mjs + demo-fleet.mjs.
 // Testudo kill-gate driver (Stellar TESTNET only).
 //
 // Flow: upload fleet v1/v2 + governor Wasm -> deploy governor (owns the

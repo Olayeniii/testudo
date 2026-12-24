@@ -1,3 +1,4 @@
+// SUPERSEDED ABI (single-key governor): historical proof driver, will not run against quorum governor. See scripts/quorum.mjs + demo-fleet.mjs.
 // Testudo stress/attack driver (Stellar TESTNET only, fresh deploy).
 // Attacks the hardened governor live: forced FAILED txs where feasible,
 // simulation-rejected where encoding/host prevents landing. Secrets in

@@ -182,3 +182,36 @@ NODE_USE_ENV_PROXY=1 node scripts/full-story.mjs   # fresh deploy each run
 kept only as the recorded gate driver; full-story supersedes it.
 Local secrets (deployer classic secret, ML-DSA seeds for keys A/B and
 the attacker) live in `.local/` (gitignored, 0600), never committed.
+
+
+## M-of-N quorum + templates (2026-12-24, testnet)
+
+Governor `CDZA4NUK6TQUKAZ76ZMI74WIEJ5GTE5LKFLX6M72OPGEEBFMKREZ5ULU` 2-of-3 ML-DSA-65, Wasm `084a132b751947d94f3ddb177b1372079748ec35fa3b8cdd87546c168ba3fb25`,
+templates ['vaults-v1', 'payments-v1', 'game-v1'], final nonce 8. Driver `scripts/quorum.mjs`.
+Breaking ABI: constructor (admin, signers, threshold), gated calls take
+Vec<Approval>; old governors unaffected. Unit tests 12/12 (quorum-focused,
+superseding single-key suite). Fresh console demo fleet below.
+
+| check | verdict | evidence | tx |
+|---|---|---|---|
+| single_signer_insufficient | PASS rejected on-chain | 1 of 2 required FAILED | 486100b3b5c662ac1dc123df3ab8d4ade4e2a96b7d1fb9fe3000f75640f05cf2 |
+| duplicate_signer | PASS rejected on-chain | same index twice FAILED | f573c13ef15f40f66970c80b777191356f3bed1be1d39ff1cc67b77f8087da6b |
+| non_member_signer | PASS rejected on-chain | attacker claiming index0 FAILED | 104fbe3329aed9594b6f548ef37f8fada05a04378898189f34c4c13f6e65b2f6 |
+| cross_tag_reuse | PASS rejected on-chain | vaults quorum vs payments FAILED | 64283762f2214fdb2e9bb30dcfa31ae91f89214d05381dbd590743d19a4b1a1b |
+| cross_action_create_to_upgrade | PASS rejected on-chain | create quorum FAILED as upgrade | 0eb9b4aef900e57aff1c8b471a027ae7cfa372ad5889a788c003a12e4406d2d5 |
+| nonce_griefing | PASS | failed quorum attacks left nonce 5 | - |
+| quorum_flip_isolation | PASS live | vaults x3 v2, payments x2 v1, counters intact | d4c683e92068cb4257fadb9c515204649c270d7136da3f428794a90fcc0dfcdb |
+| quorum_replay | PASS rejected on-chain | spent nonce quorum FAILED | aac3b23c316d5770e4510b52df19be61ffd166371c3d6bb476abc4e2cbaf75ab |
+| rotation_single_signer | PASS rejected on-chain | 1 approval cannot rotate set | f2c2409cdb0d49c4d06e0b0546a26c097bb3528a384d23727ac8655eec263734 |
+| rotation_missing_countersignature | PASS rejected on-chain | new signer f did not countersign | 3715c7c4a60e906fcdb0531f358e3ede66d007195913beec3464b53b75072719 |
+| rotation_under_quorum | PASS live | 2-of-3 old quorum + all new countersignatures | 3fdad4ccd5372ea0b92093b4b224e4c3d4e59c8e69085d3700da5d71dabd02f8 |
+| old_signers_after_rotation | PASS rejected on-chain | a+b quorum FAILED post-rotation | 2a6690dccb98ccf27d90d80b7135f406edad87df7a9f527c82082ee12e4fd352 |
+| new_quorum_works | PASS live | d+f flipped payments v2 quantum-governed | c02f21832bbd05049d96ebfd17a93e1ccb7f1e5300502e1a1f11b81d93b07cc4 |
+
+Key txs: deploy `0ca8f06e3e86f45a7477804f98bbc555723332b1d486f31a1ec97fe4b54cd51e`, vaults quorum flip
+`d4c683e92068cb4257fadb9c515204649c270d7136da3f428794a90fcc0dfcdb`, rotate signers `3fdad4ccd5372ea0b92093b4b224e4c3d4e59c8e69085d3700da5d71dabd02f8`,
+payments new-quorum flip `c02f21832bbd05049d96ebfd17a93e1ccb7f1e5300502e1a1f11b81d93b07cc4`.
+
+Fresh demo fleet (all v1, live-flip ready): governor `CA4MUQMWZE3VUR7ZEY5GN5UU4SIT7L6A7K3QFDIE7G4TTK3MUFX3PFAF`,
+nonce 4, 2-of-3, signer-set sha256 `51c1bdfa89210ffdb1822fd836991ab0648db046535a865a90160184a83b2c74`,
+vaults x3 + payments x2 via templates. Flip vaults at nonce 4, payments at 5.

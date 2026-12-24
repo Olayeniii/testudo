@@ -1,3 +1,4 @@
+// SUPERSEDED ABI (single-key governor): historical proof driver, will not run against quorum governor. See scripts/quorum.mjs + demo-fleet.mjs.
 // Testudo full-story driver (Stellar TESTNET only).
 //
 // Exercises the hardened governor end to end on a fresh deployment:

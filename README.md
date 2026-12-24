@@ -4,11 +4,11 @@
 
 ### No admin key to steal.
 
-**One quantum-safe approval upgrades your whole contract fleet, or nothing moves.** Testudo is an upgrade governor for teams running many Soroban contracts: every contract in a fleet points at one shared executable reference, and flipping it only happens with a valid ML-DSA-65 signature verified on-chain.
+**A 2-of-3 quantum-safe quorum upgrades your whole contract fleet, or nothing moves.** Testudo is an upgrade governor for teams running many Soroban contracts: every contract in a fleet points at one shared executable reference, and flipping it only happens with ML-DSA-65 quorum approvals verified on-chain — one leaked signer key is not enough.
 
 [**Try it live →** testudo.iyforge.xyz](https://testudo.iyforge.xyz) · [Proof transactions](#proof-not-promises) · [Architecture](#architecture) · [Check it yourself](#check-it-yourself)
 
-![Stellar Hacks Full Orbit](https://img.shields.io/badge/Stellar%20Hacks-Full%20Orbit-021129?style=flat-square) ![CAP-85](https://img.shields.io/badge/CAP--85-executable%20references-3B5BDB?style=flat-square) ![CAP-87](https://img.shields.io/badge/CAP--87-ML--DSA-5C940D?style=flat-square) ![No classic admin key](https://img.shields.io/badge/classic%20admin%20key-none%20%E2%9C%93-2F7A55?style=flat-square) ![Tests 21/21](https://img.shields.io/badge/tests-21%2F21-2F7A55?style=flat-square)
+![Stellar Hacks Full Orbit](https://img.shields.io/badge/Stellar%20Hacks-Full%20Orbit-021129?style=flat-square) ![CAP-85](https://img.shields.io/badge/CAP--85-executable%20references-3B5BDB?style=flat-square) ![CAP-87](https://img.shields.io/badge/CAP--87-ML--DSA-5C940D?style=flat-square) ![No classic admin key](https://img.shields.io/badge/classic%20admin%20key-none%20%E2%9C%93-2F7A55?style=flat-square) ![Tests 12/12](https://img.shields.io/badge/tests-12%2F12-2F7A55?style=flat-square)
 
 </div>
 
@@ -62,7 +62,8 @@ Multisigs and timelocks guard a classic key; they do not remove it. Testudo take
 2. **The fleet moves together or not at all.** One executable reference per fleet, one write upgrades every instance. No partial-fleet states, no contract left on old code.
 3. **Approvals are single-use and bound.** Each ML-DSA-65 approval names the governor, the fleet tag, the target Wasm hash, and a nonce. Replay it, point it at another fleet, or swap the hash, and the chain rejects it.
 4. **Failed attacks cannot grief you.** The nonce only advances after successful verification. Eighteen failed attacks in a row left the next legitimate approval valid at the same nonce.
-5. **Rotation cannot brick the governor.** Rotating the approval key needs the current key plus a countersignature from the new key. A typo'd key cannot lock you out, and the old key dies immediately.
+5. **Rotation cannot brick the governor.** Rotating the signer set needs the current quorum plus a countersignature from every new signer. A typo'd key cannot lock you out, and old signers die immediately.
+6. **Fleet templates.** Quorum-gated templates (vaults, payments, game) register approved code once; new fleets are created from them under the same quorum.
 
 Each of those is a contract code path with a transaction below, not a claim in a pitch deck.
 
@@ -73,7 +74,7 @@ Each of those is a contract code path with a transaction below, not a claim in a
 | **Working product (30)** | Live console at [testudo.iyforge.xyz](https://testudo.iyforge.xyz), live demo fleet on testnet, flip shown in the recording. Every claim below is a clickable transaction, rejections first. |
 | **Innovation (25)** | CAP-85 executable references governed by CAP-87 ML-DSA verification. No classic admin key anywhere in the upgrade path, not a multisig around one. |
 | **Market fit (25)** | Multi-contract teams and treasury operators who already pay for multisigs, timelocks, and ceremony to protect upgrade authority. Testudo removes the weakest link and upgrades atomically. |
-| **Code quality (20)** | 21/21 tests, reproducible stress suite from a fresh clone, 18 failed attacks with nonce pinned, two self-found breaks fixed and re-attacked. |
+| **Code quality (20)** | 12/12 quorum tests plus the prior stress suite from a fresh clone, 18 failed attacks with nonce pinned, two self-found breaks fixed and re-attacked. |
 
 ---
 
@@ -81,10 +82,10 @@ Each of those is a contract code path with a transaction below, not a claim in a
 
 Three labelled runs appear in this README. They are three separate testnet governors; do not read one run's transactions as another's.
 
-- **Console:** https://testudo.iyforge.xyz — replays the proven full-story run, and can flip the live demo fleet with a connected testnet wallet plus a pasted off-browser signature.
+- **Console:** https://testudo.iyforge.xyz — replays the proven full-story run, and can flip the live demo fleet with a connected testnet wallet plus pasted off-browser quorum signatures.
 - **Proven full-story run:** governor [`CBXIJWXYB3FSBZ4MZ2RHG44TR4K3CGDTOXLWAOHKF3XSAGW4RFTAX5EY`](https://stellar.expert/explorer/testnet/contract/CBXIJWXYB3FSBZ4MZ2RHG44TR4K3CGDTOXLWAOHKF3XSAGW4RFTAX5EY). The run the console ledger shows.
 - **Stress run:** governor [`CCHN3LX2A23USZZI7GMPUHS35B6JP4JZWQ6USOQB3IJLP4YL6ZOFROZ3`](https://stellar.expert/explorer/testnet/contract/CCHN3LX2A23USZZI7GMPUHS35B6JP4JZWQ6USOQB3IJLP4YL6ZOFROZ3). The proof table below, on the fixed code.
-- **Live demo fleet:** governor [`CCYTB3YFMGND2R7G27PS34RXPCQVDOQ4FYGAT4W3OTWRFGUII73NYWF7`](https://stellar.expert/explorer/testnet/contract/CCYTB3YFMGND2R7G27PS34RXPCQVDOQ4FYGAT4W3OTWRFGUII73NYWF7). Fresh `vaults` (3 contracts) and `payments` (2 contracts) on v1, v2 uploaded, no flip yet by design: the flip happens live in the recording.
+- **Live demo fleet:** governor [`CA4MUQMWZE3VUR7ZEY5GN5UU4SIT7L6A7K3QFDIE7G4TTK3MUFX3PFAF`](https://stellar.expert/explorer/testnet/contract/CA4MUQMWZE3VUR7ZEY5GN5UU4SIT7L6A7K3QFDIE7G4TTK3MUFX3PFAF). Fresh 2-of-3 quorum fleet: `vaults` (3 contracts) and `payments` (2 contracts) on v1 via templates, no flip yet by design: the flip happens live in the recording.
 
 ## Proof, not promises
 
@@ -110,7 +111,7 @@ Every claim in this table is a real testnet transaction from the stress run, on 
 
 The console ledger replays this earlier run from its starting point (vaults v2, payments proposal open on v1): wrong-key, attacker-rotation, and old-key rejections, key rotation A to B, and both fleet flips, each hash-linked in the console History view.
 
-### Live demo fleet (governor `CCYTB3YF…NYWF7`)
+### Live demo fleet (governor `CA4MUQMW…PFAF`)
 
 Fresh fleet for the recording. No flip yet by design; the video flips it live, so do not expect the proof transactions above under this governor.
 
@@ -127,11 +128,11 @@ Fresh fleet for the recording. No flip yet by design; the video flips it live, s
 
 ## How it works
 
-1. **Create a fleet.** `create_fleet` is gated by an ML-DSA-65 approval naming the fleet tag and the Wasm hash it starts on.
+1. **Create a fleet.** `create_fleet` / `create_fleet_from_template` are gated by 2-of-3 ML-DSA-65 quorum approvals naming the fleet tag and the Wasm hash it starts on.
 2. **Deploy instances.** Each contract instance references the fleet's shared executable. Instance state lives in the instance, not the code.
-3. **Approve an upgrade.** The signer signs a domain-separated payload binding governor address + fleet tag + target Wasm hash + nonce, off-chain.
+3. **Approve an upgrade.** Two of three signers sign a domain-separated payload binding governor address + fleet tag + target Wasm hash + nonce, off-chain. A single or duplicate signer is rejected on-chain.
 4. **Flip.** Anyone submits the signed approval; the governor verifies it on-chain and flips the reference in one write.
-5. **Rotate the key.** Current key signature plus new-key countersignature. Old key stops working immediately.
+5. **Rotate the signer set.** Current quorum plus a countersignature from every new signer. Old signers stop working immediately.
 
 A classic Stellar account only deploys instances and submits transactions. It cannot create fleets, upgrade code, or rotate the approval key.
 
@@ -165,13 +166,13 @@ The design split is deliberate: the signer proposes, the chain decides. Signatur
 
 ```bash
 git clone https://github.com/Olayeniii/testudo && cd testudo
-cargo test -p testudo-governor        # 21/21
+cargo test -p testudo-governor        # 12/12 quorum tests
 stellar contract build
 cargo build --release -p pq-signer    # off-chain ML-DSA-65 signer
-node scripts/stress.mjs               # fresh testnet deploy + full attack suite
+node scripts/quorum.mjs               # fresh testnet deploy + quorum attack suite
 ```
 
-The stress script deploys its own governor and fleets on testnet and runs every attack in the proof table against them. Secrets are generated locally into a gitignored folder and never printed. The console needs no keys: open https://testudo.iyforge.xyz, or serve `console/index.html` as a static file.
+The quorum script deploys its own governor and fleets on testnet and runs single-signer, duplicate, non-member, replay, cross-action/tag, and rotation attacks against them (see PROOFS.md / STRESS.md). Secrets are generated locally into a gitignored folder and never printed. The console needs no keys: open https://testudo.iyforge.xyz, or serve `console/index.html` as a static file.
 
 ## Repository map
 
@@ -181,7 +182,7 @@ The stress script deploys its own governor and fleets on testnet and runs every 
 | `contracts/fleet-v1`, `contracts/fleet-v2` | Example fleet code. Same storage layout, counters survive the flip. |
 | `tools/pq-signer` | Off-chain signer. Single-use approvals bound to governor + tag + Wasm hash + nonce. |
 | `console/index.html` | Static console: fleet state, proposal drawer, ledger verified live against RPC, wallet connect. |
-| `scripts/` | Kill-gate, full-story, and stress drivers against testnet. |
+| `scripts/` | Quorum, demo-fleet, and historical kill-gate/full-story/stress drivers against testnet. |
 | `PROOFS.md` | Transaction evidence for every claim. |
 
 Approval payloads are domain-separated per action (`create`, `upgrade`, `rotate`), so an approval for one action or fleet can never be reused for another.
@@ -202,7 +203,7 @@ Attacked hard on testnet; full results with transaction evidence in `PROOFS.md`.
 
 **Isn't this just a multisig with extra steps?** A multisig still ends in classic keys that can be phished one by one and broken later by quantum computers. Testudo's upgrade path accepts no classic signature at all, and one approval moves a whole fleet atomically, which no per-contract multisig does.
 
-**What if the signer key is lost?** Then no new approvals can be made, by design, the same as losing a multisig quorum. Rotation exists for planned handover; M-of-N approvals on the roadmap address loss tolerance for teams that want it.
+**What if a signer key is lost?** 2-of-3 quorum tolerates one lost signer; the remaining two can rotate the set. Losing two is unrecoverable by design.
 
 **Why testnet?** CAP-85 and CAP-87 are the mechanism; the build targets where they are live for this hackathon. Mainnet follows when the CAPs land there.
 
@@ -210,22 +211,20 @@ Attacked hard on testnet; full results with transaction evidence in `PROOFS.md`.
 
 - TTL expiry behaviour is untested live. Permissionless `extend_ttl` is proven; expiry itself takes roughly 600k ledgers to observe.
 - A valid signer approving hostile-but-uploaded Wasm is signer intent, out of scope. Testudo guarantees only signed code runs, not that signed code is wise.
-- Single approval key today. M-of-N is designed, not shipped.
 - Testnet only, example fleet contracts, no audit.
 
 ## Roadmap
 
-- M-of-N ML-DSA approvals for teams that want threshold authority.
 - Timelock with cancel window for high-value fleets.
 - Mainnet deployment once CAP-85 and CAP-87 are live there.
-- On-chain fleet templates: console presets (vaults, payments, treasury, NFT collection) ship today; deploying a fleet from a template is next.
+- More template archetypes (treasury, NFT collection) on the shipped template registry.
 
 ## For the judges
 
 - Working product: live console, live demo fleet, flip shown in the recording, every claim a clickable transaction.
 - Innovation: CAP-85 fleet references governed by CAP-87 ML-DSA verification, no classic admin key anywhere.
 - Market fit: multi-contract teams and treasury operators who already pay to protect upgrade authority.
-- Code quality: 21/21 tests, stress suite reproducible from a fresh clone, two self-found breaks fixed and re-attacked.
+- Code quality: 12/12 quorum tests, quorum/stress suites reproducible from a fresh clone, two self-found breaks fixed and re-attacked.
 
 ## Builder
 

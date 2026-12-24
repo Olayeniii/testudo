@@ -1,489 +1,182 @@
 #![cfg(test)]
 extern crate std;
-
 use ml_dsa::{ExpandedSigningKey, MlDsa65};
-use soroban_sdk::{testutils::Address as _, Address, BytesN, Env, String};
+use soroban_sdk::{testutils::Address as _, Address, BytesN, Env, String, Vec};
+use crate::{Approval, Governor, GovernorClient, GovernorError, CREATE_CONTEXT, FROM_TEMPLATE_CONTEXT, PUBLIC_KEY_LEN, ROTATE_CONTEXT, SIGNATURE_LEN, TEMPLATE_CONTEXT, UPGRADE_CONTEXT};
+// Signer set seeds [7,11,13], threshold 2. Rotated set [21,23,29].
+fn kp(seed: u8) -> ExpandedSigningKey<MlDsa65> { ExpandedSigningKey::from_seed(&[seed;32].into()) }
+fn pk(env:&Env,s:&ExpandedSigningKey<MlDsa65>)->BytesN<PUBLIC_KEY_LEN>{BytesN::from_array(env,&s.verifying_key().encode().into())}
+fn pks(env:&Env,seeds:&[u8])->Vec<BytesN<PUBLIC_KEY_LEN>>{let mut v=Vec::new(env);for &x in seeds{v.push_back(pk(env,&kp(x)));}v}
+fn setup<'a>(env:&'a Env)->(GovernorClient<'a>,BytesN<32>,BytesN<32>){
+ let fixture=include_bytes!("../fixtures/contract.wasm");
+ let v1=env.deployer().upload_contract_wasm(soroban_sdk::Bytes::from_slice(env,fixture));
+ let mut b=std::vec::Vec::from(fixture.as_slice()); b.extend_from_slice(&[0,3,2,b'v',b'2']);
+ let v2=env.deployer().upload_contract_wasm(soroban_sdk::Bytes::from_slice(env,&b));
+ let id=env.register(Governor,(Address::generate(env),pks(env,&[7,11,13]),2u32));
+ (GovernorClient::new(env,&id),v1,v2)}
+fn addr(c:&GovernorClient)->std::vec::Vec<u8>{let b=c.address.to_string().to_bytes();let mut v=std::vec![0u8;b.len() as usize];b.copy_into_slice(&mut v);v}
+fn sig(env:&Env,s:&ExpandedSigningKey<MlDsa65>,payload:&[u8],ctx:&[u8])->BytesN<SIGNATURE_LEN>{
+ BytesN::from_array(env,&s.sign_deterministic(payload,ctx).unwrap().encode().into())}
+fn payload(c:&GovernorClient,domain:&[u8],parts:&[&[u8]],nonce:u64)->std::vec::Vec<u8>{
+ let mut p=std::vec::Vec::new();p.extend_from_slice(domain);p.extend_from_slice(&addr(c));
+ for part in parts{p.push(b':');p.extend_from_slice(part);}p.push(b':');p.extend_from_slice(&nonce.to_be_bytes());p}
+fn ap(env:&Env,pairs:&[(u32,BytesN<SIGNATURE_LEN>)])->Vec<Approval>{
+ let mut v=Vec::new(env);for (i,s) in pairs{v.push_back(Approval{signer_index:*i,signature:s.clone()});}v}
+// quorum approvals: seeds[0] at idx0, seeds[1] at idx1 unless overridden
+fn q(env:&Env,c:&GovernorClient,domain:&[u8],ctx:&[u8],parts:&[&[u8]],nonce:u64)->Vec<Approval>{
+ let p=payload(c,domain,parts,nonce);
+ ap(env,&[(0,sig(env,&kp(7),&p,ctx)),(1,sig(env,&kp(11),&p,ctx))])}
+fn q_create(env:&Env,c:&GovernorClient,tag:&str,w:&BytesN<32>,n:u64)->Vec<Approval>{
+ q(env,c,b"testudo-create-fleet-v1:",CREATE_CONTEXT,&[tag.as_bytes(),&w.to_array()],n)}
+fn q_upgrade(env:&Env,c:&GovernorClient,tag:&str,w:&BytesN<32>,n:u64)->Vec<Approval>{
+ q(env,c,b"testudo-upgrade-v1:",UPGRADE_CONTEXT,&[tag.as_bytes(),&w.to_array()],n)}
+fn rotate_payload_bytes(c:&GovernorClient,seeds:&[u8],threshold:u32,nonce:u64)->std::vec::Vec<u8>{
+ let mut parts:std::vec::Vec<std::vec::Vec<u8>>=std::vec![threshold.to_be_bytes().to_vec(),(seeds.len() as u32).to_be_bytes().to_vec()];
+ for &x in seeds{parts.push(kp(x).verifying_key().encode().to_vec());}
+ let refs:std::vec::Vec<&[u8]>=parts.iter().map(|x|x.as_slice()).collect();
+ payload(c,b"testudo-rotate-signers-v2:",&refs,nonce)}
+fn q_rotate(env:&Env,c:&GovernorClient,seeds:&[u8],t:u32,n:u64)->Vec<Approval>{
+ let p=rotate_payload_bytes(c,seeds,t,n);
+ ap(env,&[(0,sig(env,&kp(7),&p,ROTATE_CONTEXT)),(1,sig(env,&kp(11),&p,ROTATE_CONTEXT))])}
+fn counters(env:&Env,c:&GovernorClient,seeds:&[u8],t:u32,n:u64)->Vec<Approval>{
+ let p=rotate_payload_bytes(c,seeds,t,n);
+ let pairs:std::vec::Vec<(u32,BytesN<SIGNATURE_LEN>)>=seeds.iter().enumerate().map(|(i,&x)|(i as u32,sig(env,&kp(x),&p,ROTATE_CONTEXT))).collect();
+ ap(env,&pairs)}
+fn s(env:&Env,v:&str)->String{String::from_str(env,v)}
+fn with_fleet<'a>(env:&'a Env)->(GovernorClient<'a>,BytesN<32>,BytesN<32>){
+ let (c,v1,v2)=setup(env);let a=q_create(env,&c,"vaults",&v1,0);
+ assert_eq!(c.create_fleet(&s(env,"vaults"),&v1,&0,&a),1);(c,v1,v2)}
 
-use crate::{
-    Governor, GovernorClient, GovernorError, CREATE_CONTEXT, PUBLIC_KEY_LEN, ROTATE_CONTEXT,
-    SIGNATURE_LEN, UPGRADE_CONTEXT,
-};
-
-fn keypair(seed: u8) -> ExpandedSigningKey<MlDsa65> {
-    ExpandedSigningKey::from_seed(&[seed; 32].into())
-}
-
-fn pubkey_bytes(env: &Env, signer: &ExpandedSigningKey<MlDsa65>) -> BytesN<PUBLIC_KEY_LEN> {
-    BytesN::<PUBLIC_KEY_LEN>::from_array(env, &signer.verifying_key().encode().into())
-}
-
-/// Register a governor and upload two distinct real Wasm blobs
-/// (fixture, and fixture + trailing custom section is not valid, so
-/// reuse the same blob under a second upload returns the same hash;
-/// instead upload the governor's own test Wasm bytes via include of
-/// the fixture only — for flip tests the hash value just needs to be
-/// an uploaded Wasm, so v1/v2 distinction is faked by using the
-/// fixture hash and a second hash obtained from uploading the same
-/// bytes is identical. To get two hashes we upload fixture and rely
-/// on `upload_contract_wasm` of different bytes: the fixture with an
-/// appended valid custom section.)
-fn setup<'a>(
-    env: &'a Env,
-    signer: &ExpandedSigningKey<MlDsa65>,
-) -> (GovernorClient<'a>, BytesN<32>, BytesN<32>) {
-    let admin = Address::generate(env);
-    let fixture = include_bytes!("../fixtures/contract.wasm");
-    let wasm_v1 = env
-        .deployer()
-        .upload_contract_wasm(soroban_sdk::Bytes::from_slice(env, fixture));
-    // Append a Wasm custom section (id 0, name "v2") -> different
-    // bytes, still a valid module, different hash.
-    let mut v2 = std::vec::Vec::from(fixture.as_slice());
-    v2.extend_from_slice(&[0x00, 0x03, 0x02, b'v', b'2']);
-    let wasm_v2 = env
-        .deployer()
-        .upload_contract_wasm(soroban_sdk::Bytes::from_slice(env, &v2));
-    assert_ne!(wasm_v1, wasm_v2);
-    let id = env.register(Governor, (admin, pubkey_bytes(env, signer)));
-    (GovernorClient::new(env, &id), wasm_v1, wasm_v2)
-}
-
-fn addr_bytes(client: &GovernorClient) -> std::vec::Vec<u8> {
-    let b = client.address.to_string().to_bytes();
-    let mut v = std::vec![0u8; b.len() as usize];
-    b.copy_into_slice(&mut v);
-    v
-}
-
-fn sign(
-    env: &Env,
-    signer: &ExpandedSigningKey<MlDsa65>,
-    payload: &[u8],
-    context: &[u8],
-) -> BytesN<SIGNATURE_LEN> {
-    let signature = signer.sign_deterministic(payload, context).unwrap();
-    BytesN::<SIGNATURE_LEN>::from_array(env, &signature.encode().into())
-}
-
-fn sign_tag_wasm(
-    env: &Env,
-    client: &GovernorClient,
-    signer: &ExpandedSigningKey<MlDsa65>,
-    domain: &[u8],
-    context: &[u8],
-    tag: &str,
-    wasm: &BytesN<32>,
-    nonce: u64,
-) -> BytesN<SIGNATURE_LEN> {
-    let mut payload = std::vec::Vec::new();
-    payload.extend_from_slice(domain);
-    payload.extend_from_slice(&addr_bytes(client));
-    payload.push(b':');
-    payload.extend_from_slice(tag.as_bytes());
-    payload.push(b':');
-    payload.extend_from_slice(&wasm.to_array());
-    payload.push(b':');
-    payload.extend_from_slice(&nonce.to_be_bytes());
-    sign(env, signer, &payload, context)
-}
-
-fn sign_create(
-    env: &Env,
-    client: &GovernorClient,
-    signer: &ExpandedSigningKey<MlDsa65>,
-    tag: &str,
-    wasm: &BytesN<32>,
-    nonce: u64,
-) -> BytesN<SIGNATURE_LEN> {
-    sign_tag_wasm(
-        env,
-        client,
-        signer,
-        b"testudo-create-fleet-v1:",
-        CREATE_CONTEXT,
-        tag,
-        wasm,
-        nonce,
-    )
-}
-
-fn sign_upgrade(
-    env: &Env,
-    client: &GovernorClient,
-    signer: &ExpandedSigningKey<MlDsa65>,
-    tag: &str,
-    wasm: &BytesN<32>,
-    nonce: u64,
-) -> BytesN<SIGNATURE_LEN> {
-    sign_tag_wasm(
-        env,
-        client,
-        signer,
-        b"testudo-upgrade-v1:",
-        UPGRADE_CONTEXT,
-        tag,
-        wasm,
-        nonce,
-    )
-}
-
-fn sign_rotate(
-    env: &Env,
-    client: &GovernorClient,
-    signer: &ExpandedSigningKey<MlDsa65>,
-    new_signer: &ExpandedSigningKey<MlDsa65>,
-    nonce: u64,
-) -> BytesN<SIGNATURE_LEN> {
-    let mut payload = std::vec::Vec::new();
-    payload.extend_from_slice(b"testudo-rotate-key-v1:");
-    payload.extend_from_slice(&addr_bytes(client));
-    payload.push(b':');
-    payload.extend_from_slice(&new_signer.verifying_key().encode());
-    payload.push(b':');
-    payload.extend_from_slice(&nonce.to_be_bytes());
-    sign(env, signer, &payload, ROTATE_CONTEXT)
-}
-
-fn s(env: &Env, v: &str) -> String {
-    String::from_str(env, v)
-}
-
-/// Governor with fleet "vaults" created at nonce 0 -> next nonce 1.
-fn setup_with_fleet<'a>(
-    env: &'a Env,
-    signer: &ExpandedSigningKey<MlDsa65>,
-) -> (GovernorClient<'a>, BytesN<32>, BytesN<32>) {
-    let (client, wasm_v1, wasm_v2) = setup(env, signer);
-    let sig = sign_create(env, &client, signer, "vaults", &wasm_v1, 0);
-    assert_eq!(client.create_fleet(&s(env, "vaults"), &wasm_v1, &0, &sig), 1);
-    (client, wasm_v1, wasm_v2)
-}
-
-#[test]
-fn create_fleet_wrong_key_rejected() {
-    let env = Env::default();
-    let signer = keypair(7);
-    let attacker = keypair(9);
-    let (client, wasm_v1, _) = setup(&env, &signer);
-    let sig = sign_create(&env, &client, &attacker, "vaults", &wasm_v1, 0);
-    assert!(client
-        .try_create_fleet(&s(&env, "vaults"), &wasm_v1, &0, &sig)
-        .is_err());
-    assert_eq!(client.nonce(), 0);
-    assert_eq!(client.current_wasm(&s(&env, "vaults")), None);
-}
-
-#[test]
-fn create_fleet_duplicate_rejected() {
-    let env = Env::default();
-    let signer = keypair(7);
-    let (client, wasm_v1, _) = setup_with_fleet(&env, &signer);
-    let sig = sign_create(&env, &client, &signer, "vaults", &wasm_v1, 1);
-    assert_eq!(
-        client.try_create_fleet(&s(&env, "vaults"), &wasm_v1, &1, &sig),
-        Err(Ok(GovernorError::FleetExists))
-    );
-    assert_eq!(client.nonce(), 1);
-}
-
-#[test]
-fn upgrade_invalid_signature_rejected() {
-    let env = Env::default();
-    let signer = keypair(7);
-    let attacker = keypair(9);
-    let (client, wasm_v1, wasm_v2) = setup_with_fleet(&env, &signer);
-    let sig = sign_upgrade(&env, &client, &attacker, "vaults", &wasm_v2, 1);
-    assert!(client
-        .try_upgrade(&s(&env, "vaults"), &wasm_v2, &1, &sig)
-        .is_err());
-    assert_eq!(client.nonce(), 1);
-    assert_eq!(client.current_wasm(&s(&env, "vaults")), Some(wasm_v1));
-}
-
-#[test]
-fn upgrade_garbage_signature_rejected() {
-    let env = Env::default();
-    let signer = keypair(7);
-    let (client, _wasm_v1, wasm_v2) = setup_with_fleet(&env, &signer);
-    let sig = BytesN::<SIGNATURE_LEN>::from_array(&env, &[0u8; SIGNATURE_LEN]);
-    assert!(client
-        .try_upgrade(&s(&env, "vaults"), &wasm_v2, &1, &sig)
-        .is_err());
-    assert_eq!(client.nonce(), 1);
-}
-
-#[test]
-fn upgrade_stale_nonce_rejected() {
-    let env = Env::default();
-    let signer = keypair(7);
-    let (client, _wasm_v1, wasm_v2) = setup_with_fleet(&env, &signer);
-    let sig = sign_upgrade(&env, &client, &signer, "vaults", &wasm_v2, 5);
-    assert_eq!(
-        client.try_upgrade(&s(&env, "vaults"), &wasm_v2, &5, &sig),
-        Err(Ok(GovernorError::BadNonce))
-    );
-}
-
-#[test]
-fn upgrade_unknown_fleet_rejected() {
-    let env = Env::default();
-    let signer = keypair(7);
-    let (client, _wasm_v1, wasm_v2) = setup_with_fleet(&env, &signer);
-    // Even a validly signed approval cannot conjure a fleet.
-    let sig = sign_upgrade(&env, &client, &signer, "ghost", &wasm_v2, 1);
-    assert_eq!(
-        client.try_upgrade(&s(&env, "ghost"), &wasm_v2, &1, &sig),
-        Err(Ok(GovernorError::UnknownFleet))
-    );
-    assert_eq!(client.nonce(), 1);
-}
-
-#[test]
-fn valid_upgrade_flips_only_that_fleet() {
-    let env = Env::default();
-    let signer = keypair(7);
-    let (client, wasm_v1, wasm_v2) = setup_with_fleet(&env, &signer);
-    // Second fleet under the same governor.
-    let sig = sign_create(&env, &client, &signer, "payments", &wasm_v1, 1);
-    assert_eq!(client.create_fleet(&s(&env, "payments"), &wasm_v1, &1, &sig), 2);
-    assert_eq!(client.fleets().len(), 2);
-
-    // Flip vaults only.
-    let sig = sign_upgrade(&env, &client, &signer, "vaults", &wasm_v2, 2);
-    assert_eq!(client.upgrade(&s(&env, "vaults"), &wasm_v2, &2, &sig), 3);
-    assert_eq!(client.current_wasm(&s(&env, "vaults")), Some(wasm_v2.clone()));
-    // Cross-fleet isolation: payments untouched.
-    assert_eq!(client.current_wasm(&s(&env, "payments")), Some(wasm_v1));
-
-    // Replay of the same approval fails on nonce.
-    assert_eq!(
-        client.try_upgrade(&s(&env, "vaults"), &wasm_v2, &2, &sig),
-        Err(Ok(GovernorError::BadNonce))
-    );
-}
-
-#[test]
-fn upgrade_approval_cannot_be_reused_for_other_tag() {
-    let env = Env::default();
-    let signer = keypair(7);
-    let (client, wasm_v1, wasm_v2) = setup_with_fleet(&env, &signer);
-    let sig = sign_create(&env, &client, &signer, "payments", &wasm_v1, 1);
-    client.create_fleet(&s(&env, "payments"), &wasm_v1, &1, &sig);
-    // Approval signed for "vaults" presented against "payments".
-    let sig = sign_upgrade(&env, &client, &signer, "vaults", &wasm_v2, 2);
-    assert!(client
-        .try_upgrade(&s(&env, "payments"), &wasm_v2, &2, &sig)
-        .is_err());
-    assert_eq!(client.current_wasm(&s(&env, "payments")), Some(wasm_v1));
-    assert_eq!(client.nonce(), 2);
-}
-
-#[test]
-fn rotate_key_wrong_key_rejected() {
-    let env = Env::default();
-    let signer = keypair(7);
-    let attacker = keypair(9);
-    let new_signer = keypair(11);
-    let (client, _wasm_v1, _wasm_v2) = setup_with_fleet(&env, &signer);
-    // Attacker tries to rotate to a key they control, signing with
-    // their own key instead of the current approval key.
-    let sig = sign_rotate(&env, &client, &attacker, &attacker, 1);
-    assert!(client
-        .try_rotate_key(&pubkey_bytes(&env, &attacker), &1, &sig, &sig)
-        .is_err());
-    assert_eq!(client.nonce(), 1);
-    // Original key still works afterwards.
-    let sig = sign_rotate(&env, &client, &signer, &new_signer, 1);
-    let counter = sign_rotate(&env, &client, &new_signer, &new_signer, 1);
-    assert_eq!(client.rotate_key(&pubkey_bytes(&env, &new_signer), &1, &sig, &counter), 2);
-}
-
-#[test]
-fn rotate_key_then_old_key_rejected_new_key_works() {
-    let env = Env::default();
-    let signer = keypair(7);
-    let new_signer = keypair(11);
-    let (client, wasm_v1, wasm_v2) = setup_with_fleet(&env, &signer);
-    let hash_before = client.pq_pubkey_sha256();
-
-    let sig = sign_rotate(&env, &client, &signer, &new_signer, 1);
-    let counter = sign_rotate(&env, &client, &new_signer, &new_signer, 1);
-    assert_eq!(client.rotate_key(&pubkey_bytes(&env, &new_signer), &1, &sig, &counter), 2);
-    assert_ne!(client.pq_pubkey_sha256(), hash_before);
-
-    // Replay of the rotation approval fails on nonce.
-    assert_eq!(
-        client.try_rotate_key(&pubkey_bytes(&env, &new_signer), &1, &sig, &counter),
-        Err(Ok(GovernorError::BadNonce))
-    );
-
-    // Old key can no longer upgrade.
-    let old_sig = sign_upgrade(&env, &client, &signer, "vaults", &wasm_v2, 2);
-    assert!(client
-        .try_upgrade(&s(&env, "vaults"), &wasm_v2, &2, &old_sig)
-        .is_err());
-    assert_eq!(client.current_wasm(&s(&env, "vaults")), Some(wasm_v1));
-    assert_eq!(client.nonce(), 2);
-
-    // New key can.
-    let new_sig = sign_upgrade(&env, &client, &new_signer, "vaults", &wasm_v2, 2);
-    assert_eq!(client.upgrade(&s(&env, "vaults"), &wasm_v2, &2, &new_sig), 3);
-    assert_eq!(client.current_wasm(&s(&env, "vaults")), Some(wasm_v2));
-}
-
-#[test]
-fn upgrade_approval_cannot_rotate_key() {
-    let env = Env::default();
-    let signer = keypair(7);
-    let new_signer = keypair(11);
-    let (client, _wasm_v1, wasm_v2) = setup_with_fleet(&env, &signer);
-    // Cross-action reuse: an upgrade approval is not a rotation
-    // approval (domain separation).
-    let sig = sign_upgrade(&env, &client, &signer, "vaults", &wasm_v2, 1);
-    let counter = sign_rotate(&env, &client, &new_signer, &new_signer, 1);
-    assert!(client
-        .try_rotate_key(&pubkey_bytes(&env, &new_signer), &1, &sig, &counter)
-        .is_err());
-    assert_eq!(client.nonce(), 1);
-}
-
-#[test]
-fn extend_ttl_known_and_unknown_fleet() {
-    let env = Env::default();
-    let signer = keypair(7);
-    let (client, _wasm_v1, _wasm_v2) = setup_with_fleet(&env, &signer);
-    // Permissionless: no auth mocked, still succeeds for a real fleet.
-    client.extend_ttl(&s(&env, "vaults"), &100_000, &500_000);
-    assert_eq!(
-        client.try_extend_ttl(&s(&env, "ghost"), &100_000, &500_000),
-        Err(Ok(GovernorError::UnknownFleet))
-    );
-}
-
-// ---- stress / attack lane (2026-12-23) ----
-#[test]
-fn stress_cross_action_all_pairs_rejected() {
-    let env = Env::default(); let signer = keypair(7); let new_signer = keypair(11);
-    let (client, wasm_v1, wasm_v2) = setup_with_fleet(&env, &signer);
-    // create-approval -> upgrade
-    let sig = sign_create(&env,&client,&signer,"vaults",&wasm_v2,1);
-    assert!(client.try_upgrade(&s(&env,"vaults"),&wasm_v2,&1,&sig).is_err());
-    // upgrade-approval -> create (new tag)
-    let sig = sign_upgrade(&env,&client,&signer,"other",&wasm_v1,1);
-    assert!(client.try_create_fleet(&s(&env,"other"),&wasm_v1,&1,&sig).is_err());
-    // rotate-approval -> upgrade
-    let sig = sign_rotate(&env,&client,&signer,&new_signer,1);
-    assert!(client.try_upgrade(&s(&env,"vaults"),&wasm_v2,&1,&sig).is_err());
-    // create-approval -> rotate
-    let sig = sign_create(&env,&client,&signer,"vaults",&wasm_v2,1);
-    let counter = sign_rotate(&env,&client,&new_signer,&new_signer,1);
-    assert!(client.try_rotate_key(&pubkey_bytes(&env,&new_signer),&1,&sig,&counter).is_err());
-    assert_eq!(client.nonce(),1);
-    assert_eq!(client.current_wasm(&s(&env,"vaults")),Some(wasm_v1));
-}
-#[test]
-fn stress_nonce_griefing_failed_attempts_do_not_burn() {
-    let env = Env::default(); let signer = keypair(7); let attacker = keypair(9);
-    let (client, _v1, wasm_v2) = setup_with_fleet(&env, &signer);
-    for _ in 0..5 {
-        let sig = sign_upgrade(&env,&client,&attacker,"vaults",&wasm_v2,1);
-        assert!(client.try_upgrade(&s(&env,"vaults"),&wasm_v2,&1,&sig).is_err());
-        let garbage = BytesN::<SIGNATURE_LEN>::from_array(&env,&[0xffu8;SIGNATURE_LEN]);
-        assert!(client.try_upgrade(&s(&env,"vaults"),&wasm_v2,&1,&garbage).is_err());
-        // duplicate + unknown also must not burn
-        let sig = sign_create(&env,&client,&signer,"vaults",&wasm_v2,1);
-        assert!(client.try_create_fleet(&s(&env,"vaults"),&wasm_v2,&1,&sig).is_err());
-        let sig = sign_upgrade(&env,&client,&signer,"ghost",&wasm_v2,1);
-        assert!(client.try_upgrade(&s(&env,"ghost"),&wasm_v2,&1,&sig).is_err());
-        assert_eq!(client.nonce(),1);
-    }
-    // legitimate approval at same nonce still lands
-    let sig = sign_upgrade(&env,&client,&signer,"vaults",&wasm_v2,1);
-    assert_eq!(client.upgrade(&s(&env,"vaults"),&wasm_v2,&1,&sig),2);
-}
-#[test]
-fn stress_bitflipped_signature_rejected() {
-    let env = Env::default(); let signer = keypair(7);
-    let (client, wasm_v1, wasm_v2) = setup_with_fleet(&env, &signer);
-    let sig = sign_upgrade(&env,&client,&signer,"vaults",&wasm_v2,1);
-    let mut arr = sig.to_array(); arr[100] ^= 1;
-    let bad = BytesN::<SIGNATURE_LEN>::from_array(&env,&arr);
-    assert!(client.try_upgrade(&s(&env,"vaults"),&wasm_v2,&1,&bad).is_err());
-    let mut arr = sig.to_array(); arr[SIGNATURE_LEN-1] ^= 0x80;
-    let bad = BytesN::<SIGNATURE_LEN>::from_array(&env,&arr);
-    assert!(client.try_upgrade(&s(&env,"vaults"),&wasm_v2,&1,&bad).is_err());
-    assert_eq!(client.nonce(),1);
-    assert_eq!(client.current_wasm(&s(&env,"vaults")),Some(wasm_v1));
-}
-#[test]
-fn stress_wasm_hash_swap_rejected() {
-    // valid approval for v2 presented to install v1 (hash binding)
-    let env = Env::default(); let signer = keypair(7);
-    let (client, wasm_v1, wasm_v2) = setup_with_fleet(&env, &signer);
-    let sig = sign_upgrade(&env,&client,&signer,"vaults",&wasm_v2,1);
-    assert!(client.try_upgrade(&s(&env,"vaults"),&wasm_v1,&1,&sig).is_err());
-    assert_eq!(client.nonce(),1);
-}
-#[test]
-fn stress_upgrade_to_nonexistent_wasm() {
-    let env = Env::default(); let signer = keypair(7);
-    let (client, wasm_v1, _v2) = setup_with_fleet(&env, &signer);
-    let fake = BytesN::<32>::from_array(&env,&[42u8;32]);
-    let sig = sign_upgrade(&env,&client,&signer,"vaults",&fake,1);
-    let res = client.try_upgrade(&s(&env,"vaults"),&fake,&1,&sig);
-    std::println!("nonexistent-wasm upgrade result: {:?}", res);
-    // Document actual host behavior; assert state consistency either way
-    if res.is_ok() { assert_eq!(client.current_wasm(&s(&env,"vaults")),Some(fake)); }
-    else { assert_eq!(client.current_wasm(&s(&env,"vaults")),Some(wasm_v1)); assert_eq!(client.nonce(),1); }
-}
-#[test]
-fn stress_create_with_nonexistent_wasm() {
-    let env = Env::default(); let signer = keypair(7);
-    let (client, _v1, _v2) = setup(&env, &signer);
-    let fake = BytesN::<32>::from_array(&env,&[43u8;32]);
-    let sig = sign_create(&env,&client,&signer,"vaults",&fake,0);
-    let res = client.try_create_fleet(&s(&env,"vaults"),&fake,&0,&sig);
-    std::println!("nonexistent-wasm create result: {:?}", res);
-    if res.is_err() { assert_eq!(client.nonce(),0); assert_eq!(client.current_wasm(&s(&env,"vaults")),None); }
-}
-#[test]
-fn stress_deploy_fleet_without_admin_auth_rejected() {
-    let env = Env::default(); let signer = keypair(7);
-    let (client, _v1, _v2) = setup_with_fleet(&env, &signer);
-    // No mock_all_auths: admin.require_auth must fail for unauthenticated caller
-    let salt = BytesN::<32>::from_array(&env,&[1u8;32]);
-    assert!(client.try_deploy_fleet(&s(&env,"vaults"),&salt,&s(&env,"x"),&0).is_err());
-}
-#[test]
-fn stress_empty_and_colon_tag() {
-    let env = Env::default(); let signer = keypair(7);
-    let (client, wasm_v1, _v2) = setup(&env, &signer);
-    for tag in ["", "a:b", "vaults:evil"] {
-        let sig = sign_create(&env,&client,&signer,tag,&wasm_v1,0);
-        assert_eq!(client.try_create_fleet(&s(&env,tag),&wasm_v1,&0,&sig),
-                   Err(Ok(GovernorError::InvalidTag)));
-    }
-    assert_eq!(client.nonce(),0);
-}
-#[test]
-fn stress_rotate_to_garbage_pubkey_bricks() {
-    // Current key signs rotation to all-zero pubkey: does contract accept?
-    let env = Env::default(); let signer = keypair(7);
-    let (client, _v1, wasm_v2) = setup_with_fleet(&env, &signer);
-    // sign rotate payload manually for garbage key
-    let garbage = BytesN::<PUBLIC_KEY_LEN>::from_array(&env,&[0u8;PUBLIC_KEY_LEN]);
-    let mut payload = std::vec::Vec::new();
-    payload.extend_from_slice(b"testudo-rotate-key-v1:");
-    payload.extend_from_slice(&addr_bytes(&client));
-    payload.push(b':'); payload.extend_from_slice(&[0u8;PUBLIC_KEY_LEN]);
-    payload.push(b':'); payload.extend_from_slice(&1u64.to_be_bytes());
-    let sig = sign(&env,&signer,&payload,ROTATE_CONTEXT);
-    let res = client.try_rotate_key(&garbage,&1,&sig,&sig);
-    std::println!("rotate-to-garbage: {:?}", res);
-    // Proof-of-possession fix: garbage key cannot countersign, so
-    // rotation is rejected and governor is NOT bricked.
-    assert!(res.is_err());
-    assert_eq!(client.nonce(),1);
-    let sig2 = sign_upgrade(&env,&client,&signer,"vaults",&wasm_v2,1);
-    assert_eq!(client.upgrade(&s(&env,"vaults"),&wasm_v2,&1,&sig2),2);
-}
+#[test] fn quorum_create_and_upgrade_isolation_and_replay(){
+ let env=Env::default();let(c,v1,v2)=with_fleet(&env);
+ assert_eq!(c.threshold(),2);assert_eq!(c.signer_count(),3);
+ let a=q_create(&env,&c,"payments",&v1,1);assert_eq!(c.create_fleet(&s(&env,"payments"),&v1,&1,&a),2);
+ let a=q_upgrade(&env,&c,"vaults",&v2,2);assert_eq!(c.upgrade(&s(&env,"vaults"),&v2,&2,&a),3);
+ assert_eq!(c.current_wasm(&s(&env,"vaults")),Some(v2.clone()));assert_eq!(c.current_wasm(&s(&env,"payments")),Some(v1));
+ assert_eq!(c.try_upgrade(&s(&env,"vaults"),&v2,&2,&a),Err(Ok(GovernorError::BadNonce)));}
+#[test] fn single_signer_insufficient(){
+ let env=Env::default();let(c,v1,v2)=with_fleet(&env);
+ let p=payload(&c,b"testudo-upgrade-v1:",&[b"vaults",&v2.to_array()],1);
+ let a=ap(&env,&[(0,sig(&env,&kp(7),&p,UPGRADE_CONTEXT))]);
+ assert_eq!(c.try_upgrade(&s(&env,"vaults"),&v2,&1,&a),Err(Ok(GovernorError::InsufficientApprovals)));
+ assert_eq!(c.nonce(),1);assert_eq!(c.current_wasm(&s(&env,"vaults")),Some(v1));}
+#[test] fn duplicate_signer_rejected(){
+ let env=Env::default();let(c,_v1,v2)=with_fleet(&env);
+ let p=payload(&c,b"testudo-upgrade-v1:",&[b"vaults",&v2.to_array()],1);
+ let one=sig(&env,&kp(7),&p,UPGRADE_CONTEXT);
+ let a=ap(&env,&[(0,one.clone()),(0,one)]);
+ assert_eq!(c.try_upgrade(&s(&env,"vaults"),&v2,&1,&a),Err(Ok(GovernorError::DuplicateSigner)));assert_eq!(c.nonce(),1);}
+#[test] fn non_member_and_unknown_index_rejected(){
+ let env=Env::default();let(c,_v1,v2)=with_fleet(&env);
+ let p=payload(&c,b"testudo-upgrade-v1:",&[b"vaults",&v2.to_array()],1);
+ // attacker (seed 9) claiming index 0 + valid index1
+ let a=ap(&env,&[(0,sig(&env,&kp(9),&p,UPGRADE_CONTEXT)),(1,sig(&env,&kp(11),&p,UPGRADE_CONTEXT))]);
+ assert!(c.try_upgrade(&s(&env,"vaults"),&v2,&1,&a).is_err());
+ let a=ap(&env,&[(0,sig(&env,&kp(7),&p,UPGRADE_CONTEXT)),(9,sig(&env,&kp(11),&p,UPGRADE_CONTEXT))]);
+ assert_eq!(c.try_upgrade(&s(&env,"vaults"),&v2,&1,&a),Err(Ok(GovernorError::UnknownSigner)));
+ assert_eq!(c.nonce(),1);}
+#[test] fn any_two_of_three_works(){
+ let env=Env::default();let(c,_v1,v2)=with_fleet(&env);
+ let p=payload(&c,b"testudo-upgrade-v1:",&[b"vaults",&v2.to_array()],1);
+ let a=ap(&env,&[(2,sig(&env,&kp(13),&p,UPGRADE_CONTEXT)),(0,sig(&env,&kp(7),&p,UPGRADE_CONTEXT))]);
+ assert_eq!(c.upgrade(&s(&env,"vaults"),&v2,&1,&a),2);}
+#[test] fn cross_action_and_cross_tag_rejected(){
+ let env=Env::default();let(c,v1,v2)=with_fleet(&env);
+ let a=q_create(&env,&c,"payments",&v1,1);c.create_fleet(&s(&env,"payments"),&v1,&1,&a);
+ let a=q_upgrade(&env,&c,"vaults",&v2,2);
+ assert!(c.try_upgrade(&s(&env,"payments"),&v2,&2,&a).is_err());
+ let a=q_create(&env,&c,"vaults",&v2,2);
+ assert!(c.try_upgrade(&s(&env,"vaults"),&v2,&2,&a).is_err());
+ let a=q_upgrade(&env,&c,"other",&v1,2);
+ assert!(c.try_create_fleet(&s(&env,"other"),&v1,&2,&a).is_err());
+ assert_eq!(c.nonce(),2);}
+#[test] fn rotation_under_quorum_old_signers_dead(){
+ let env=Env::default();let(c,v1,v2)=with_fleet(&env);
+ let new=[21u8,23,29];let before=c.signer_set_sha256_view();
+ // single approval insufficient to rotate
+ let p=rotate_payload_bytes(&c,&new,2,1);
+ let single=ap(&env,&[(0,sig(&env,&kp(7),&p,ROTATE_CONTEXT))]);
+ assert_eq!(c.try_rotate_signers(&pks(&env,&new),&2,&1,&single,&counters(&env,&c,&new,2,1)),
+   Err(Ok(GovernorError::InsufficientApprovals)));
+ // missing one countersignature rejected
+ let partial=ap(&env,&[(0,sig(&env,&kp(21),&p,ROTATE_CONTEXT)),(1,sig(&env,&kp(23),&p,ROTATE_CONTEXT))]);
+ assert!(c.try_rotate_signers(&pks(&env,&new),&2,&1,&q_rotate(&env,&c,&new,2,1),&partial).is_err());
+ // garbage new signer cannot countersign
+ let mut garbage_set=pks(&env,&new);garbage_set.set(2,BytesN::from_array(&env,&[0u8;PUBLIC_KEY_LEN]));
+ assert!(c.try_rotate_signers(&garbage_set,&2,&1,&q_rotate(&env,&c,&new,2,1),&counters(&env,&c,&new,2,1)).is_err());
+ assert_eq!(c.nonce(),1);
+ // valid rotation
+ assert_eq!(c.rotate_signers(&pks(&env,&new),&2,&1,&q_rotate(&env,&c,&new,2,1),&counters(&env,&c,&new,2,1)),2);
+ assert_ne!(c.signer_set_sha256_view(),before);
+ // replay rejected
+ assert_eq!(c.try_rotate_signers(&pks(&env,&new),&2,&1,&q_rotate(&env,&c,&new,2,1),&counters(&env,&c,&new,2,1)),
+   Err(Ok(GovernorError::BadNonce)));
+ // old quorum dead
+ let a=q_upgrade(&env,&c,"vaults",&v2,2);
+ assert!(c.try_upgrade(&s(&env,"vaults"),&v2,&2,&a).is_err());
+ assert_eq!(c.current_wasm(&s(&env,"vaults")),Some(v1));
+ // new quorum works
+ let p=payload(&c,b"testudo-upgrade-v1:",&[b"vaults",&v2.to_array()],2);
+ let a=ap(&env,&[(0,sig(&env,&kp(21),&p,UPGRADE_CONTEXT)),(2,sig(&env,&kp(29),&p,UPGRADE_CONTEXT))]);
+ assert_eq!(c.upgrade(&s(&env,"vaults"),&v2,&2,&a),3);}
+#[test] fn invalid_quorum_rejected_on_rotate(){
+ let env=Env::default();let(c,_v1,_v2)=with_fleet(&env);
+ for (seeds,t) in [(&[21u8][..],2u32),(&[21u8,21][..],2),(&[21u8,23][..],0),(&[21u8,23][..],3)]{
+  assert_eq!(c.try_rotate_signers(&pks(&env,seeds),&t,&1,&q_rotate(&env,&c,seeds,t,1),&counters(&env,&c,seeds,t,1)),
+    Err(Ok(GovernorError::InvalidQuorum)));}
+ assert_eq!(c.nonce(),1);}
+#[test] fn templates_register_and_create_from_template(){
+ let env=Env::default();let(c,v1,v2)=setup(&env);
+ let a=q(&env,&c,b"testudo-register-template-v1:",TEMPLATE_CONTEXT,&[b"vaults-v1",&v1.to_array()],0);
+ assert_eq!(c.register_template(&s(&env,"vaults-v1"),&v1,&0,&a),1);
+ assert_eq!(c.template_wasm(&s(&env,"vaults-v1")),Some(v1.clone()));
+ // duplicate + unknown
+ let a=q(&env,&c,b"testudo-register-template-v1:",TEMPLATE_CONTEXT,&[b"vaults-v1",&v2.to_array()],1);
+ assert_eq!(c.try_register_template(&s(&env,"vaults-v1"),&v2,&1,&a),Err(Ok(GovernorError::TemplateExists)));
+ let a=q(&env,&c,b"testudo-create-from-template-v1:",FROM_TEMPLATE_CONTEXT,&[b"game",&v1.to_array()],1);
+ // note payload above intentionally wrong shape for unknown check order: unknown template errors first
+ assert_eq!(c.try_create_fleet_from_template(&s(&env,"game"),&s(&env,"nope"),&1,&a),Err(Ok(GovernorError::UnknownTemplate)));
+ // single signer cannot register
+ let p=payload(&c,b"testudo-register-template-v1:",&[b"game-v1",&v1.to_array()],1);
+ let single=ap(&env,&[(0,sig(&env,&kp(7),&p,TEMPLATE_CONTEXT))]);
+ assert_eq!(c.try_register_template(&s(&env,"game-v1"),&v1,&1,&single),Err(Ok(GovernorError::InsufficientApprovals)));
+ // create from template, payload binds tag+template+wasm
+ let a=q(&env,&c,b"testudo-create-from-template-v1:",FROM_TEMPLATE_CONTEXT,&[b"vaults",b"vaults-v1",&v1.to_array()],1);
+ assert_eq!(c.create_fleet_from_template(&s(&env,"vaults"),&s(&env,"vaults-v1"),&1,&a),2);
+ assert_eq!(c.current_wasm(&s(&env,"vaults")),Some(v1));
+ assert_eq!(c.templates().len(),1);}
+#[test] fn stress_garbage_bitflip_wrong_nonce_unknown_duplicate(){
+ let env=Env::default();let(c,v1,v2)=with_fleet(&env);
+ let garbage=BytesN::<SIGNATURE_LEN>::from_array(&env,&[0u8;SIGNATURE_LEN]);
+ let p=payload(&c,b"testudo-upgrade-v1:",&[b"vaults",&v2.to_array()],1);
+ let a=ap(&env,&[(0,garbage),(1,sig(&env,&kp(11),&p,UPGRADE_CONTEXT))]);
+ assert!(c.try_upgrade(&s(&env,"vaults"),&v2,&1,&a).is_err());
+ let mut arr=sig(&env,&kp(7),&p,UPGRADE_CONTEXT).to_array();arr[50]^=1;
+ let a=ap(&env,&[(0,BytesN::from_array(&env,&arr)),(1,sig(&env,&kp(11),&p,UPGRADE_CONTEXT))]);
+ assert!(c.try_upgrade(&s(&env,"vaults"),&v2,&1,&a).is_err());
+ let a=q_upgrade(&env,&c,"vaults",&v2,5);
+ assert_eq!(c.try_upgrade(&s(&env,"vaults"),&v2,&5,&a),Err(Ok(GovernorError::BadNonce)));
+ let a=q_upgrade(&env,&c,"ghost",&v2,1);
+ assert_eq!(c.try_upgrade(&s(&env,"ghost"),&v2,&1,&a),Err(Ok(GovernorError::UnknownFleet)));
+ let a=q_create(&env,&c,"vaults",&v1,1);
+ assert_eq!(c.try_create_fleet(&s(&env,"vaults"),&v1,&1,&a),Err(Ok(GovernorError::FleetExists)));
+ for tag in ["","a:b"]{let a=q_create(&env,&c,tag,&v1,1);
+  assert_eq!(c.try_create_fleet(&s(&env,tag),&v1,&1,&a),Err(Ok(GovernorError::InvalidTag)));}
+ assert_eq!(c.nonce(),1);assert_eq!(c.current_wasm(&s(&env,"vaults")),Some(v1));}
+#[test] fn stress_nonce_griefing_and_nonexistent_wasm(){
+ let env=Env::default();let(c,v1,v2)=with_fleet(&env);
+ for _ in 0..5{
+  let p=payload(&c,b"testudo-upgrade-v1:",&[b"vaults",&v2.to_array()],1);
+  let a=ap(&env,&[(0,sig(&env,&kp(9),&p,UPGRADE_CONTEXT)),(1,sig(&env,&kp(11),&p,UPGRADE_CONTEXT))]);
+  assert!(c.try_upgrade(&s(&env,"vaults"),&v2,&1,&a).is_err());assert_eq!(c.nonce(),1);}
+ let fake=BytesN::<32>::from_array(&env,&[42u8;32]);
+ let a=q_upgrade(&env,&c,"vaults",&fake,1);
+ assert!(c.try_upgrade(&s(&env,"vaults"),&fake,&1,&a).is_err());
+ assert_eq!(c.nonce(),1);assert_eq!(c.current_wasm(&s(&env,"vaults")),Some(v1));
+ let a=q_upgrade(&env,&c,"vaults",&v2,1);assert_eq!(c.upgrade(&s(&env,"vaults"),&v2,&1,&a),2);}
+#[test] fn extend_ttl_and_deploy_auth(){
+ let env=Env::default();let(c,_v1,_v2)=with_fleet(&env);
+ c.extend_ttl(&s(&env,"vaults"),&100_000,&500_000);
+ assert_eq!(c.try_extend_ttl(&s(&env,"ghost"),&100_000,&500_000),Err(Ok(GovernorError::UnknownFleet)));
+ let salt=BytesN::<32>::from_array(&env,&[1u8;32]);
+ assert!(c.try_deploy_fleet(&s(&env,"vaults"),&salt,&s(&env,"x"),&0).is_err());}
