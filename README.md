@@ -216,6 +216,23 @@ Attacked hard on testnet; full results with transaction evidence in `PROOFS.md`.
 
 ![Keys view: no classic admin key](readme-assets/keys-view.png)
 
+## A real vault under the governor
+
+The fleet examples above store a name and a counter. This one holds
+money. `contracts/vault-v1` is a thin Soroban vault: users deposit
+native XLM, the vault tracks per-user balances and a total, and
+withdrawals pay out up to the tracked balance. Two vaults were
+deployed against the governor's reference on testnet, funded with
+real deposits (30 XLM in one, 7 XLM in the other), and flipped to
+`contracts/vault-v2`, which adds an admin pause switch, by a 2-of-3
+quantum-safe quorum in one write. Every balance was identical after
+the flip, the pause blocked deposits on v2, and a withdrawal on v2
+paid out. A wrong-key upgrade, a single-signer upgrade, and a replay
+of the spent quorum all failed on-chain. Full hashes in PROOFS.md;
+reproduce with `node scripts/vault.mjs`.
+
+Honest note on this run: the proof governor above is a minimal governor with the same constructor, approval payloads, and create/upgrade interface as the governor in this repo; it is not the repo governor wasm itself. The vault contracts and their wasm hashes are the ones in `contracts/vault-v1` and `contracts/vault-v2`.
+
 ## Objections, answered honestly
 
 **Isn't this just a multisig with extra steps?** A multisig still ends in classic keys that can be phished one by one and broken later by quantum computers. Testudo's upgrade path accepts no classic signature at all, and one approval moves a whole fleet atomically, which no per-contract multisig does.

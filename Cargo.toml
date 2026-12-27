@@ -4,6 +4,8 @@ members = [
     "contracts/governor",
     "contracts/fleet-v1",
     "contracts/fleet-v2",
+    "contracts/vault-v1",
+    "contracts/vault-v2",
     "tools/pq-signer",
 ]
 
