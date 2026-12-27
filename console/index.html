@@ -539,7 +539,7 @@ $("#signBtn").addEventListener("click",()=>{
  $("#step2p").textContent="Signing the domain-separated approval…";
  setTimeout(()=>{
   $("#sd2").className="sdot done";$("#sd2").textContent="✓";
-  $("#step2p").textContent="Approval signed · verified on-chain in the proven run";
+  $("#step2p").textContent="Approvals signed · verified on-chain in the proven run";
   $("#sd3").className="sdot spin";$("#sd3").textContent="";
   $("#step3p").textContent="Flipping the fleet in one write…";
   btn.textContent="Flipping fleet…";
@@ -749,7 +749,7 @@ async function verifyTx(hash,expect){
 /* ---- CONFIG: Summer approval spec 2026-12-23, wired exact ----
    Route: fresh demo governor (admin = connected wallet,
    pq_pubkey = browser ML-DSA-65 pubkey) -> create_fleet ->
-   deploy_fleet x2 -> upgrade. Existing governors hold key B,
+   deploy_fleet x2 -> upgrade. Existing governors hold an earlier signer set,
    a fresh browser key cannot flip them, so never target them. */
 const TESTUDO_CONFIG={
  governor:"CA4MUQMWZE3VUR7ZEY5GN5UU4SIT7L6A7K3QFDIE7G4TTK3MUFX3PFAF", // fresh quorum demo fleet, 2-of-3, nonce 4 at deploy
