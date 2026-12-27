@@ -100,7 +100,7 @@ Every claim in this table is a real testnet transaction from the stress run, on 
 | Garbage (all-zero) signature | Rejected on-chain | [tx](https://stellar.expert/explorer/testnet/tx/c72aa0d0b2765373813a3733832a9fb62231651b5c1ba60b274251cc0698196b) |
 | Approval for `vaults` replayed against `payments` | Rejected on-chain | [tx](https://stellar.expert/explorer/testnet/tx/ce781ebdfb068b7acc192ca9fbf9e96d96234dc347510781d104dd7c859892b4) |
 | Spent approval replayed | Rejected on-chain | [tx](https://stellar.expert/explorer/testnet/tx/0af6e0deb39e837f7f96d4cc763ec324a83d196f44c53679d57293134df7dd5c) |
-| Attacker tries to rotate the approval key | Rejected on-chain | [tx](https://stellar.expert/explorer/testnet/tx/d7bdf5a659808bdd2a6cc25d0ffa547770d194ee407dca6433bcd7d461c1f0d4) |
+| Attacker tries to rotate the signer set | Rejected on-chain | [tx](https://stellar.expert/explorer/testnet/tx/d7bdf5a659808bdd2a6cc25d0ffa547770d194ee407dca6433bcd7d461c1f0d4) |
 | Valid approval flips `vaults` v1 → v2 | All 3 contracts moved together, state intact, `payments` untouched | [tx](https://stellar.expert/explorer/testnet/tx/e6d966952f088d777780b433ac3e362f640af6dd8b4a61aa28a133d26e9d1622) |
 | Key rotation A → B, dual-signed | Succeeded; old key dead immediately | [tx](https://stellar.expert/explorer/testnet/tx/82d43bfee4f0a17059b782c1121e2d09d7d51f3a88c6a9dbd63a1c7264df089d) |
 | Old key tries to upgrade after rotation | Rejected on-chain | [tx](https://stellar.expert/explorer/testnet/tx/154ce095b1707f7c2ff30aa5c9462b3bbb17770dd9ecec8f6764ba973a03d7c9) |
@@ -151,7 +151,7 @@ The recording flips `vaults` live on this fleet (nonce 4 to 5, transaction 250fe
 4. **Flip.** Anyone submits the signed approval; the governor verifies it on-chain and flips the reference in one write.
 5. **Rotate the signer set.** Current quorum plus a countersignature from every new signer. Old signers stop working immediately.
 
-A classic Stellar account only deploys instances and submits transactions. It cannot create fleets, upgrade code, or rotate the approval key.
+A classic Stellar account only deploys instances and submits transactions. It cannot create fleets, upgrade code, or rotate the signer set.
 
 ## Architecture
 
@@ -235,7 +235,7 @@ Honest note on this run: the proof governor above is a minimal governor with the
 
 ## Objections, answered honestly
 
-**Isn't this just a multisig with extra steps?** A multisig still ends in classic keys that can be phished one by one and broken later by quantum computers. Testudo's upgrade path accepts no classic signature at all, and one approval moves a whole fleet atomically, which no per-contract multisig does.
+**Isn't this just a multisig with extra steps?** A multisig still ends in classic keys that can be phished one by one and broken later by quantum computers. Testudo's upgrade path accepts no classic signature at all, and a 2-of-3 quorum moves a whole fleet atomically, which no per-contract multisig does.
 
 **What if a signer key is lost?** 2-of-3 quorum tolerates one lost signer; the remaining two can rotate the set. Losing two is unrecoverable by design.
 
