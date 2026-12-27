@@ -51,8 +51,8 @@
 Picture the on-call admin at 2 a.m.: one classic key in a wallet extension stands between a leaked laptop and every contract the protocol runs. That is the seat Testudo empties.
 
 - **Protocol operators** running vaults, payments, and market contracts as one fleet. An upgrade lands on all of them in a single write, so nobody wakes to half the fleet on new code.
-- **Treasury desks** custodying funds behind upgradeable contracts. Authority sits with an offline post-quantum signer, not a hot wallet, so a phished machine cannot move code.
-- **The named key-holder** who carries upgrade risk personally today. Approvals are single-use, bound to one fleet and one target hash, and anyone can submit them, so the signer stays offline and the blame seat disappears.
+- **Treasury desks** custodying funds behind upgradeable contracts. Authority sits with offline post-quantum signers, not a hot wallet, so a phished machine cannot move code.
+- **The named key-holder** who carries upgrade risk personally today. Approvals are single-use, bound to one fleet and one target hash, and anyone can submit them, so the signers stay offline and the blame seat disappears.
 
 Multisigs and timelocks guard a classic key; they do not remove it. Testudo takes that key out of the upgrade path entirely.
 
@@ -101,12 +101,12 @@ Every claim in this table is a real testnet transaction from the stress run, on 
 | Approval for `vaults` replayed against `payments` | Rejected on-chain | [tx](https://stellar.expert/explorer/testnet/tx/ce781ebdfb068b7acc192ca9fbf9e96d96234dc347510781d104dd7c859892b4) |
 | Spent approval replayed | Rejected on-chain | [tx](https://stellar.expert/explorer/testnet/tx/0af6e0deb39e837f7f96d4cc763ec324a83d196f44c53679d57293134df7dd5c) |
 | Attacker tries to rotate the signer set | Rejected on-chain | [tx](https://stellar.expert/explorer/testnet/tx/d7bdf5a659808bdd2a6cc25d0ffa547770d194ee407dca6433bcd7d461c1f0d4) |
-| Valid approval flips `vaults` v1 → v2 | All 3 contracts moved together, state intact, `payments` untouched | [tx](https://stellar.expert/explorer/testnet/tx/e6d966952f088d777780b433ac3e362f640af6dd8b4a61aa28a133d26e9d1622) |
-| Key rotation A → B, dual-signed | Succeeded; old key dead immediately | [tx](https://stellar.expert/explorer/testnet/tx/82d43bfee4f0a17059b782c1121e2d09d7d51f3a88c6a9dbd63a1c7264df089d) |
-| Old key tries to upgrade after rotation | Rejected on-chain | [tx](https://stellar.expert/explorer/testnet/tx/154ce095b1707f7c2ff30aa5c9462b3bbb17770dd9ecec8f6764ba973a03d7c9) |
-| New key flips `payments` v1 → v2 | Succeeded | [tx](https://stellar.expert/explorer/testnet/tx/b4591a30ce973e4f8c1c611540c7388ba9d2751592ff7e7bd4514eae7d8a74a5) |
+| Valid quorum approval flips `vaults` v1 → v2 | All 3 contracts moved together, state intact, `payments` untouched | [tx](https://stellar.expert/explorer/testnet/tx/e6d966952f088d777780b433ac3e362f640af6dd8b4a61aa28a133d26e9d1622) |
+| Signer-set rotation (earlier single-key run: key A → B, dual-signed) | Succeeded; old signer dead immediately | [tx](https://stellar.expert/explorer/testnet/tx/82d43bfee4f0a17059b782c1121e2d09d7d51f3a88c6a9dbd63a1c7264df089d) |
+| Old signer tries to upgrade after rotation (earlier run) | Rejected on-chain | [tx](https://stellar.expert/explorer/testnet/tx/154ce095b1707f7c2ff30aa5c9462b3bbb17770dd9ecec8f6764ba973a03d7c9) |
+| New signer flips `payments` v1 → v2 (earlier run) | Succeeded | [tx](https://stellar.expert/explorer/testnet/tx/b4591a30ce973e4f8c1c611540c7388ba9d2751592ff7e7bd4514eae7d8a74a5) |
 
-18 failed attacks in a row did not move the approval nonce. The next legitimate approval landed at the same nonce.
+18 failed attacks in a row did not move the approval nonce. The next legitimate quorum approval landed at the same nonce.
 
 ### Quorum run (governor `CDZA4NUK…EEBFMKREZ5ULU`)
 
@@ -126,7 +126,7 @@ Full table, including cross-action reuse and rotation attacks, in `PROOFS.md`.
 
 ### Proven full-story run (governor `CBXIJWXY…AX5EY`)
 
-The console ledger replays this earlier run from its starting point (vaults v2, payments proposal open on v1): wrong-key, attacker-rotation, and old-key rejections, key rotation A to B, and both fleet flips, each hash-linked in the console History view.
+The console ledger replays this earlier run from its starting point (vaults v2, payments proposal open on v1): wrong-key, attacker-rotation, and old-signer rejections, signer-set rotation (earlier single-key run, key A to B), and both fleet flips, each hash-linked in the console History view.
 
 ### Live demo fleet (governor `CA4MUQMW…PFAF`)
 
@@ -148,7 +148,7 @@ The recording flips `vaults` live on this fleet (nonce 4 to 5, transaction 250fe
 1. **Create a fleet.** `create_fleet` / `create_fleet_from_template` are gated by 2-of-3 ML-DSA-65 quorum approvals naming the fleet tag and the Wasm hash it starts on.
 2. **Deploy instances.** Each contract instance references the fleet's shared executable. Instance state lives in the instance, not the code.
 3. **Approve an upgrade.** Two of three signers sign a domain-separated payload binding governor address + fleet tag + target Wasm hash + nonce, off-chain. A single or duplicate signer is rejected on-chain.
-4. **Flip.** Anyone submits the signed approval; the governor verifies it on-chain and flips the reference in one write.
+4. **Flip.** Anyone submits the signed approvals; the governor verifies it on-chain and flips the reference in one write.
 5. **Rotate the signer set.** Current quorum plus a countersignature from every new signer. Old signers stop working immediately.
 
 A classic Stellar account only deploys instances and submits transactions. It cannot create fleets, upgrade code, or rotate the signer set.
@@ -157,7 +157,7 @@ A classic Stellar account only deploys instances and submits transactions. It ca
 
 ![Testudo architecture](readme-assets/architecture.svg)
 
-The design split is deliberate: the signer proposes, the chain decides. Signature verification, domain checks, and the reference flip all happen inside the governor contract, so no server, console, or submitter needs to be trusted. The console is a static page that reads chain state over Soroban RPC and verifies every ledger row live; if RPC is unreachable it says so instead of showing cached claims.
+The design split is deliberate: the signers propose, the chain decides. Signature verification, domain checks, and the reference flip all happen inside the governor contract, so no server, console, or submitter needs to be trusted. The console is a static page that reads chain state over Soroban RPC and verifies every ledger row live; if RPC is unreachable it says so instead of showing cached claims.
 
 ### Stack
 
@@ -208,11 +208,11 @@ Approval payloads are domain-separated per action (`create`, `upgrade`, `rotate`
 
 Attacked hard on testnet; full results with transaction evidence in `PROOFS.md`.
 
-- **Rejected on-chain:** wrong key, garbage signature, bit-flipped signature, cross-fleet reuse, cross-action reuse (all three directions), Wasm-hash swap, replay, attacker rotation, rotation to a garbage key, old key after rotation, non-admin instance deploy.
+- **Rejected on-chain:** wrong key, garbage signature, bit-flipped signature, cross-fleet reuse, cross-action reuse (all three directions), Wasm-hash swap, replay, attacker rotation, rotation to a garbage key, old signer after rotation, non-admin instance deploy.
 - **Rejected in simulation:** duplicate, unknown, and invalid fleet tags; nonexistent Wasm even with a valid signature; truncated and oversized signatures.
-- **Two breaks found by our own stress run and fixed:** rotation to a garbage key could brick the governor (now requires new-key countersignature); empty or colon-containing fleet tags were accepted (now rejected).
+- **Two breaks found by our own stress run and fixed:** rotation to a garbage key could brick the governor (now requires countersignatures from every new signer); empty or colon-containing fleet tags were accepted (now rejected).
 - **Seed hygiene:** the ML-DSA seed never enters a browser, a server, or this repository. The console accepts a pasted signature only.
-- **Submitter trust:** none needed. Anyone may submit a validly signed approval, but payload binding means they can only execute exactly what was signed.
+- **Submitter trust:** none needed. Anyone may submit validly signed approvals, but payload binding means they can only execute exactly what was signed.
 
 ![Keys view: no classic admin key](readme-assets/keys-view.png)
 

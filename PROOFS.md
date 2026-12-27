@@ -9,7 +9,7 @@ Explorer: https://stellar.expert/explorer/testnet/tx/<hash>
 ## What was proven
 
 1. Governor deployed owning CAP-85 reference entry `fleet`, initially
-   pointing at fleet-v1 Wasm, with an ML-DSA-65 public key stored
+   pointing at fleet-v1 Wasm, with an ML-DSA-65 public key stored (earlier single-key kill-gate run, superseded by the 2-of-3 signer set)
    (sha256 of pubkey: `a77720b7c5028424fb6b0f580439563893faabcbf8f259d3f39e70a057943c2c`).
 2. Five fleet instances deployed against
    `ExternalRef { owner: governor, tag: "fleet" }`; all reported
@@ -19,7 +19,7 @@ Explorer: https://stellar.expert/explorer/testnet/tx/<hash>
    (Ed25519) admin key carrying an ML-DSA-65 approval from the WRONG
    key landed on-chain and **FAILED**; nonce stayed 0, all five fleet
    contracts stayed v1. A leaked classic key alone cannot move the fleet.
-4. **Valid approval:** one `upgrade` call with a valid ML-DSA-65
+4. **Valid approval (earlier single-key run):** one `upgrade` call with a valid ML-DSA-65
    signature over `testudo-upgrade-v1:<governor>:fleet:<v2 wasm hash>:<nonce=0>`
    (context `testudo-upgrade-v1`) flipped the reference in a single
    write. All five instances then reported `version = 2`, names and
@@ -97,22 +97,22 @@ attempts are real FAILED transactions, not simulation errors.
 
 ## What was proven
 
-1. Governor deployed with ML-DSA-65 key A (pubkey sha256
+1. Governor deployed with ML-DSA-65 key A (earlier single-key run) (pubkey sha256
    `33b4afd969bb4e024da802e45575c08cddc38da200a98900fbf058f249799549`); two fleets created under it, each
    PQ-gated: `vaults` (3 instances) and `payments` (2 instances),
    all v1 with on-chain counter state (101-103 / 101-102).
 2. **Rejected upgrade:** classic-signed tx carrying a wrong-key
    ML-DSA approval FAILED on-chain; nonce and both fleets unchanged.
-3. **Cross-fleet isolation:** valid key-A approval flipped `vaults`
+3. **Cross-fleet isolation:** valid key-A approval (earlier run) flipped `vaults`
    v1 -> v2 in one write (state intact, `shield_status` live) while
    `payments` stayed v1.
 4. **Rejected rotation:** attacker-signed rotation to an attacker key
    FAILED on-chain; stored pubkey unchanged.
-5. **Key rotation:** current key A signed rotation to key B (pubkey
+5. **Signer-set rotation (earlier single-key run):** current key A signed rotation to key B (pubkey
    sha256 `b4ffef16c827c0643aa56e30b9bf251a670ad4dd2fa3b9a8ef03ea7c3c59ad12`); `pq_pubkey_sha256`
    read-back matched B.
-6. **New key works, old key dead:** key B flipped `payments` to v2;
-   a later classic-signed upgrade carrying old key A's approval
+6. **New signer works, old signer dead:** key B flipped `payments` to v2;
+   a later classic-signed upgrade carrying old signer key A's approval
    FAILED on-chain.
 7. **TTL extension:** permissionless `extend_ttl` on the governor
    (reference entry + instance) and on a fleet instance; instance
@@ -124,7 +124,7 @@ attempts are real FAILED transactions, not simulation errors.
    Final nonce 5. Unit tests: 12/12 (`cargo test -p testudo-governor`)
    covering wrong-key create/upgrade/rotate, duplicate/unknown fleet,
    cross-fleet isolation, cross-tag and cross-action approval reuse,
-   rotation + old-key rejection, replay, TTL.
+   rotation + old-signer rejection, replay, TTL.
 
 ## Contracts (full-story run)
 
@@ -156,11 +156,11 @@ Wasm hashes: governor `62962aed45f620aca7f8286f7bc0e31bd46d0b332a1e800caf2d9cba6
 | Deploy pay-0 | SUCCESS | `16b968ee0be58b09422b23a7841f83b1bc3f66e719c432f6c863b8eac8a79f55` |
 | Deploy pay-1 | SUCCESS | `1f01df70edb8fc8241ec19a07ffbb92bf1c8f040152ef911b9140b476e570f21` |
 | **Rejected upgrade vaults (wrong ML-DSA key, classic-signed)** | **FAILED** | `f2664cb4eff9d2f7ce89b69b40ccf3275c2d357ecdb2dec70ff26c033827e840` |
-| **Upgrade vaults to v2 (key A); payments stays v1** | **SUCCESS** | `3d73004e676e788077fbc81b3c1023aed5959d06b0d033a467fc13f5cf35d269` |
+| **Upgrade vaults to v2 (earlier run, key A); payments stays v1** | **SUCCESS** | `3d73004e676e788077fbc81b3c1023aed5959d06b0d033a467fc13f5cf35d269` |
 | **Rejected rotation (attacker key, classic-signed)** | **FAILED** | `34d09fab0aaea8c20f4248c1901c1f6146f6d6ddcf9dab5acfd1f178076e04ac` |
 | **Rotate signer set (earlier run: key A -> B, signed by A)** | **SUCCESS** | `d93f8946255c09f86fa6af246d8753b6f6298c152304f553e99ea082f3863bb5` |
-| **Upgrade payments to v2 (new key B)** | **SUCCESS** | `69aba806c9ac2c58c09fc5984dd5ae9fb959434eff6f3eb4fbdb04f5f92ff648` |
-| **Rejected upgrade vaults (old key A, classic-signed)** | **FAILED** | `117d9415f5fda1d86b1d86d8ea4f9f441a547445a2c428a5d34cfe9d2731af66` |
+| **Upgrade payments to v2 (earlier run, new key B)** | **SUCCESS** | `69aba806c9ac2c58c09fc5984dd5ae9fb959434eff6f3eb4fbdb04f5f92ff648` |
+| **Rejected upgrade vaults (old signer key A, classic-signed)** | **FAILED** | `117d9415f5fda1d86b1d86d8ea4f9f441a547445a2c428a5d34cfe9d2731af66` |
 | Extend TTL governor reference vaults | SUCCESS | `5d740d6192802bf7f30c06389c920ce2b3a8d0783ad3c872eb8994f525240ff8` |
 | Extend TTL instance vault-0 | SUCCESS | `936a5ef931b8714fb0369d73b4bab0b9f487945ba756680fbdd43555095f7bb6` |
 
