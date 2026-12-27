@@ -148,7 +148,7 @@ The recording flips `vaults` live on this fleet (nonce 4 to 5, transaction 250fe
 1. **Create a fleet.** `create_fleet` / `create_fleet_from_template` are gated by 2-of-3 ML-DSA-65 quorum approvals naming the fleet tag and the Wasm hash it starts on.
 2. **Deploy instances.** Each contract instance references the fleet's shared executable. Instance state lives in the instance, not the code.
 3. **Approve an upgrade.** Two of three signers sign a domain-separated payload binding governor address + fleet tag + target Wasm hash + nonce, off-chain. A single or duplicate signer is rejected on-chain.
-4. **Flip.** Anyone submits the signed approvals; the governor verifies it on-chain and flips the reference in one write.
+4. **Flip.** Anyone submits the signed approvals; the governor verifies them on-chain and flips the reference in one write.
 5. **Rotate the signer set.** Current quorum plus a countersignature from every new signer. Old signers stop working immediately.
 
 A classic Stellar account only deploys instances and submits transactions. It cannot create fleets, upgrade code, or rotate the signer set.
