@@ -71,5 +71,5 @@
   <path d="M600 492 L600 448" fill="none" stroke="#C92A2A" stroke-width="2.5" stroke-dasharray="5 5" marker-end="url(#arrR)"/>
   <text x="612" y="474" font-size="12" fill="#C92A2A">rejected</text>
 
-  <text x="48" y="612" font-size="12.5" fill="#8496B0">Key rotation needs the current quorum plus a countersignature from every new signer. Old signers die immediately.</text>
+  <text x="48" y="612" font-size="12.5" fill="#8496B0">Signer-set rotation needs the current quorum plus a countersignature from every new signer. Old signers die immediately.</text>
 </svg>
