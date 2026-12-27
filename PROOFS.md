@@ -215,3 +215,34 @@ payments new-quorum flip `c02f21832bbd05049d96ebfd17a93e1ccb7f1e5300502e1a1f11b8
 Fresh demo fleet (all v1, live-flip ready): governor `CA4MUQMWZE3VUR7ZEY5GN5UU4SIT7L6A7K3QFDIE7G4TTK3MUFX3PFAF`,
 nonce 4, 2-of-3, signer-set sha256 `51c1bdfa89210ffdb1822fd836991ab0648db046535a865a90160184a83b2c74`,
 vaults x3 + payments x2 via templates. Flip vaults at nonce 4, payments at 5.
+
+## Example vault under the governor (2026-12-27, testnet)
+
+A thin but real vault, not a counter: `contracts/vault-v1` holds
+native XLM (SAC `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`)
+with per-user balances and a total; `contracts/vault-v2` adds an
+admin pause switch. Two vault instances were deployed against the
+governor's CAP-85 reference (tag `vault-example`), funded with real
+deposits, attacked, then flipped v1 -> v2 by a 2-of-3 ML-DSA-65
+quorum in one write. Driver: `scripts/vault.mjs`. Unit tests 7/7
+(v1 3, v2 4, including pause and overdraw rejection).
+
+Governor `CAKSWEQICQCCYE4A4JCOIZ52PYD5RMRMAOHXBZTQHU4FVGNLBNSRGMQT`
+(2-of-3), vault-a `CCX7W7GOGMFIXPGRTTCOBYCWL2JHBLUMPXZSJMEB7UPJQUWJWSDSVWAR`,
+vault-b `CCW7MEPA73A2MSEIA7SO23HAYGK3R3N4G6GLX5N24OOZQS3H2YO2QOXC`.
+Wasm: vault v1 `8313a29081a66669ebdcd8057acc0b42b44ec8437314997fba3deb68c0062201`,
+vault v2 `44227fc1fee1a5485371be88d4dbc1007df17db513b6f75fe3f79342bc6e5a7f`.
+
+| check | verdict | evidence | tx |
+|---|---|---|---|
+| real_balances_v1 | PASS live | A: deployer 20 + second user 10 = 30 XLM after 25+10 deposits and a 5 XLM withdrawal; B: 7 XLM | `c77c498c…`, `29e3d7df…`, `44435331…`, `312050b2…` |
+| wrong_key_upgrade | PASS rejected on-chain | attacker claiming signer index 0, FAILED | `5a2abe90fb380c8c444710124b66b842c2c7d35bd38c12028b241ea71d57e638` |
+| single_signer_upgrade | PASS rejected on-chain | 1 of 2 required, FAILED | `0c459bb229ab9ca916e98db7350fc27f61f9de66ad325f332ddaa92d8695e558` |
+| quorum_flip_state_intact | PASS live | both vaults v2 `quantum-governed`, every balance and total identical before/after (A 30 XLM, B 7 XLM) | `b15d347104d18445c077cd1985d3f25adece31639996ae526003d9d974346bcf` |
+| v2_pause_blocks_deposit | PASS simulation rejected | paused deposit `Error(Contract, #3)`, balances readable while paused | pause `5ec0c3e8…`, unpause `5b0492b6…` |
+| v2_withdraw_works | PASS live | deployer withdrew remaining 20 XLM on v2; A total 10 XLM (second user) | `25f97035b1a42d8c98666a732051fb185a3f2b4f148cf056f507cb6e878ede4a` |
+| replay_spent_quorum | PASS rejected on-chain | spent-nonce quorum, FAILED | `80dfb9053aa277b806a6fa2cc8d3a4d0078aa60773d65c07e740e43803c2f17c` |
+
+Explorer: https://stellar.expert/explorer/testnet/tx/<hash>
+
+Caveat: governor `CAKSWEQICQCCYE4A4JCOIZ52PYD5RMRMAOHXBZTQHU4FVGNLBNSRGMQT` in this run is a minimal governor scaffold with the same constructor, approval payloads, and create/upgrade ABI as the repo governor, not the repo governor wasm. Vault wasm hashes above are from the staged vault code in this repo.
