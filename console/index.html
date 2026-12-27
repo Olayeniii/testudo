@@ -329,7 +329,7 @@ body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
       <div class="cards3">
         <div class="scard"><h3>Multi-contract protocol teams</h3><p>Ship a fix to every contract at once, atomically, instead of upgrading one by one and hoping nothing drifts mid-rollout.</p></div>
         <div class="scard"><h3>Treasury operators</h3><p>Upgrade authority that survives a leaked laptop. A stolen classic key signs transactions; it cannot approve an upgrade.</p></div>
-        <div class="scard"><h3>Upgrade admins</h3><p>Rotate the approval key with proof of possession. The old key dies the moment rotation lands, replay included.</p></div>
+        <div class="scard"><h3>Upgrade admins</h3><p>Rotate the signer set with the current 2-of-3 quorum plus a countersignature from every new signer. Old signers die the moment rotation lands, replay included.</p></div>
       </div>
     </section>
   </section>
@@ -383,7 +383,7 @@ body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
           <div class="row"><span class="k">Proven-run governor</span><span class="v mono" style="color:#1D4ED8">CBXIJWXY…AX5EY</span></div>
           <div class="row"><span class="k">Classic admin key</span><span class="v">Does not exist</span></div>
         </div>
-        <div style="padding:0 24px 20px"><button class="btn btn-s" id="rotateBtn">Rotate key</button></div>
+        <div style="padding:0 24px 20px"><button class="btn btn-s" id="rotateBtn">Rotate signer set</button></div>
         <div class="gate" id="rotateGate"><b>Rotation is gated in this demo.</b> Rotating the signer set needs the current 2-of-3 quorum plus a countersignature from every new signer; old signers die the moment rotation lands, proven live in the quorum run. The single-key rotation flow is also proven on testnet: <a href="https://stellar.expert/explorer/testnet/tx/d93f8946255c09f86fa6af246d8753b6f6298c152304f553e99ea082f3863bb5" target="_blank" rel="noopener">key A → B rotation tx</a>. An attacker rotation without the current key failed on-chain.</div>
       </section>
       <section class="panel" style="margin:0">
