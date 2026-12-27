@@ -6,7 +6,7 @@
 
 **A 2-of-3 quantum-safe quorum upgrades your whole contract fleet, or nothing moves.** Testudo is an upgrade governor for teams running many Soroban contracts: every contract in a fleet points at one shared executable reference, and flipping it only happens with ML-DSA-65 quorum approvals verified on-chain — one leaked signer key is not enough.
 
-[**Try it live →** testudo.iyforge.xyz](https://testudo.iyforge.xyz) · [Proof transactions](#proof-not-promises) · [Architecture](#architecture) · [Check it yourself](#check-it-yourself)
+[**Try it live →** testudo.iyforge.xyz](https://testudo.iyforge.xyz) · [Watch the demo](https://youtu.be/7iuMcEN10Zc) · [Proof transactions](#proof-not-promises) · [Architecture](#architecture) · [Check it yourself](#check-it-yourself)
 
 ![Stellar Hacks Full Orbit](https://img.shields.io/badge/Stellar%20Hacks-Full%20Orbit-021129?style=flat-square) ![CAP-85](https://img.shields.io/badge/CAP--85-executable%20references-3B5BDB?style=flat-square) ![CAP-87](https://img.shields.io/badge/CAP--87-ML--DSA-5C940D?style=flat-square) ![No classic admin key](https://img.shields.io/badge/classic%20admin%20key-none%20%E2%9C%93-2F7A55?style=flat-square) ![Tests 15/15](https://img.shields.io/badge/tests-15%2F15-2F7A55?style=flat-square)
 
@@ -39,8 +39,8 @@
 | :---: |
 | ![A leaked key tries to upgrade the fleet. Rejected.](readme-assets/story-1-rejected.png) |
 | **1. The heist fails.** A leaked key tries to upgrade the fleet. Rejected, nothing moved. |
-| ![One quantum-safe approval. The fleet moves together.](readme-assets/story-2-flip.png) |
-| **2. The save.** One quantum-safe approval. The fleet moves together, state intact. |
+| ![A 2-of-3 quantum-safe quorum. The fleet moves together.](readme-assets/story-2-flip.png) |
+| **2. The save.** A 2-of-3 quantum-safe quorum. The fleet moves together, state intact. |
 | ![Every attempt on record.](readme-assets/story-3-proof.png) |
 | **3. The proof.** Every attempt on record, hash-linked to the explorer. |
 
