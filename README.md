@@ -195,7 +195,7 @@ The quorum script deploys its own governor and fleets on testnet and runs single
 
 | Path | What lives there |
 |---|---|
-| `contracts/governor` | Fleet references, approval pubkey, nonce. Verifies ML-DSA-65 approvals, flips references, rotates keys. |
+| `contracts/governor` | Fleet references, signer set, nonce. Verifies ML-DSA-65 quorum approvals, flips references, rotates the signer set. |
 | `contracts/fleet-v1`, `contracts/fleet-v2` | Example fleet code. Same storage layout, counters survive the flip. |
 | `tools/pq-signer` | Off-chain signer. Single-use approvals bound to governor + tag + Wasm hash + nonce. |
 | `console/index.html` | Static console: fleet state, proposal drawer, ledger verified live against RPC, wallet connect. |

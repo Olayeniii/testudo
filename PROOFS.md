@@ -158,7 +158,7 @@ Wasm hashes: governor `62962aed45f620aca7f8286f7bc0e31bd46d0b332a1e800caf2d9cba6
 | **Rejected upgrade vaults (wrong ML-DSA key, classic-signed)** | **FAILED** | `f2664cb4eff9d2f7ce89b69b40ccf3275c2d357ecdb2dec70ff26c033827e840` |
 | **Upgrade vaults to v2 (key A); payments stays v1** | **SUCCESS** | `3d73004e676e788077fbc81b3c1023aed5959d06b0d033a467fc13f5cf35d269` |
 | **Rejected rotation (attacker key, classic-signed)** | **FAILED** | `34d09fab0aaea8c20f4248c1901c1f6146f6d6ddcf9dab5acfd1f178076e04ac` |
-| **Rotate approval key A -> B (signed by A)** | **SUCCESS** | `d93f8946255c09f86fa6af246d8753b6f6298c152304f553e99ea082f3863bb5` |
+| **Rotate signer set (earlier run: key A -> B, signed by A)** | **SUCCESS** | `d93f8946255c09f86fa6af246d8753b6f6298c152304f553e99ea082f3863bb5` |
 | **Upgrade payments to v2 (new key B)** | **SUCCESS** | `69aba806c9ac2c58c09fc5984dd5ae9fb959434eff6f3eb4fbdb04f5f92ff648` |
 | **Rejected upgrade vaults (old key A, classic-signed)** | **FAILED** | `117d9415f5fda1d86b1d86d8ea4f9f441a547445a2c428a5d34cfe9d2731af66` |
 | Extend TTL governor reference vaults | SUCCESS | `5d740d6192802bf7f30c06389c920ce2b3a8d0783ad3c872eb8994f525240ff8` |
