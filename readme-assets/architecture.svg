@@ -13,7 +13,7 @@
   <circle cx="84" cy="166" r="14" fill="#A8BF3F"/>
   <text x="108" y="172" font-size="17" font-weight="700" fill="#021129">Two offline signers</text>
   <text x="68" y="202" font-size="13.5" fill="#43536A">ML-DSA-65 seeds never</text>
-  <text x="68" y="222" font-size="13.5" fill="#43536A">enters a browser or server.</text>
+  <text x="68" y="222" font-size="13.5" fill="#43536A">enter a browser or server.</text>
   <text x="68" y="250" font-size="13.5" fill="#43536A">Each signs one payload:</text>
   <text x="68" y="270" font-size="12.5" font-family="ui-monospace, Menlo, monospace" fill="#3B5BDB">governor + tag + wasm + nonce</text>
 
