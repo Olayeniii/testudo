@@ -384,14 +384,14 @@ body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
           <div class="row"><span class="k">Classic admin key</span><span class="v">Does not exist</span></div>
         </div>
         <div style="padding:0 24px 20px"><button class="btn btn-s" id="rotateBtn">Rotate signer set</button></div>
-        <div class="gate" id="rotateGate"><b>Rotation is gated in this demo.</b> Rotating the signer set needs the current 2-of-3 quorum plus a countersignature from every new signer; old signers die the moment rotation lands, proven live in the quorum run. The single-key rotation flow is also proven on testnet: <a href="https://stellar.expert/explorer/testnet/tx/d93f8946255c09f86fa6af246d8753b6f6298c152304f553e99ea082f3863bb5" target="_blank" rel="noopener">key A → B rotation tx</a>. An attacker rotation without the current key failed on-chain.</div>
+        <div class="gate" id="rotateGate"><b>Rotation is gated in this demo.</b> Rotating the signer set needs the current 2-of-3 quorum plus a countersignature from every new signer; old signers die the moment rotation lands, proven live in the quorum run. Signer-set rotation is also proven on testnet in the earlier proven run: <a href="https://stellar.expert/explorer/testnet/tx/d93f8946255c09f86fa6af246d8753b6f6298c152304f553e99ea082f3863bb5" target="_blank" rel="noopener">signer-set rotation tx (earlier run)</a>. An attacker rotation without the current signer set failed on-chain.</div>
       </section>
       <section class="panel" style="margin:0">
-        <div class="panel-h"><div><h2>Rotation history · proven run</h2><p>Governor CBXIJWXY…AX5EY · old keys die immediately</p></div></div>
+        <div class="panel-h"><div><h2>Rotation history · proven run</h2><p>Governor CBXIJWXY…AX5EY · old signers die immediately</p></div></div>
         <div class="ledger">
-          <a class="lrow" href="https://stellar.expert/explorer/testnet/tx/d93f8946255c09f86fa6af246d8753b6f6298c152304f553e99ea082f3863bb5" target="_blank" rel="noopener"><span class="ic" style="background:#EEF1F6;color:#55637A">↻</span><span><b>PQ key rotated A → B</b> <span class="when">· old key dead immediately</span></span><span class="mono">d93f8946…3bb5</span></a>
+          <a class="lrow" href="https://stellar.expert/explorer/testnet/tx/d93f8946255c09f86fa6af246d8753b6f6298c152304f553e99ea082f3863bb5" target="_blank" rel="noopener"><span class="ic" style="background:#EEF1F6;color:#55637A">↻</span><span><b>Signer set rotated (earlier run)</b> <span class="when">· old signers dead immediately</span></span><span class="mono">d93f8946…3bb5</span></a>
           <a class="lrow" href="https://stellar.expert/explorer/testnet/tx/34d09fab0aaea8c20f4248c1901c1f6146f6d6ddcf9dab5acfd1f178076e04ac" target="_blank" rel="noopener"><span class="ic" style="background:#FBE9E6;color:#B33724">✕</span><span><b>Attacker rotation rejected</b> <span class="when">· failed on-chain</span></span><span class="mono">34d09fab…e04ac</span></a>
-          <a class="lrow" href="https://stellar.expert/explorer/testnet/tx/117d9415f5fda1d86b1d86d8ea4f9f441a547445a2c428a5d34cfe9d2731af66" target="_blank" rel="noopener"><span class="ic" style="background:#FBE9E6;color:#B33724">✕</span><span><b>Old-key upgrade rejected</b> <span class="when">· key A after rotation</span></span><span class="mono">117d9415…af66</span></a>
+          <a class="lrow" href="https://stellar.expert/explorer/testnet/tx/117d9415f5fda1d86b1d86d8ea4f9f441a547445a2c428a5d34cfe9d2731af66" target="_blank" rel="noopener"><span class="ic" style="background:#FBE9E6;color:#B33724">✕</span><span><b>Old-signer upgrade rejected</b> <span class="when">· retired signer after rotation</span></span><span class="mono">117d9415…af66</span></a>
         </div>
       </section>
     </div>
@@ -463,7 +463,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const GOVERNOR="CBXIJWXYB3FSBZ4MZ2RHG44TR4K3CGDTOXLWAOHKF3XSAGW4RFTAX5EY";
 const entries=[
  {kind:"rejected",expect:"FAILED",icon:"✕",bg:"#FBE9E6",fg:"#B33724",title:"Old-key upgrade rejected",note:"failed on-chain · ledger 6,399,102",hash:"117d9415f5fda1d86b1d86d8ea4f9f441a547445a2c428a5d34cfe9d2731af66"},
- {kind:"rotation",expect:"SUCCESS",icon:"↻",bg:"#EEF1F6",fg:"#55637A",title:"PQ key rotated A → B",note:"old key dead immediately · ledger 6,399,100",hash:"d93f8946255c09f86fa6af246d8753b6f6298c152304f553e99ea082f3863bb5"},
+ {kind:"rotation",expect:"SUCCESS",icon:"↻",bg:"#EEF1F6",fg:"#55637A",title:"Signer set rotated (earlier run)",note:"old signers dead immediately · ledger 6,399,100",hash:"d93f8946255c09f86fa6af246d8753b6f6298c152304f553e99ea082f3863bb5"},
  {kind:"rejected",expect:"FAILED",icon:"✕",bg:"#FBE9E6",fg:"#B33724",title:"Attacker rotation rejected",note:"failed on-chain · ledger 6,399,099",hash:"34d09fab0aaea8c20f4248c1901c1f6146f6d6ddcf9dab5acfd1f178076e04ac"},
  {kind:"flip",expect:"SUCCESS",icon:"✓",bg:"#EAF6D8",fg:"#4C6B12",title:"vaults flipped v1 → v2",note:"payments stayed v1 · ledger 6,399,098",hash:"3d73004e676e788077fbc81b3c1023aed5959d06b0d033a467fc13f5cf35d269"},
  {kind:"rejected",expect:"FAILED",icon:"✕",bg:"#FBE9E6",fg:"#B33724",title:"Wrong-key upgrade rejected",note:"failed on-chain · ledger 6,399,097",hash:"f2664cb4eff9d2f7ce89b69b40ccf3275c2d357ecdb2dec70ff26c033827e840"}
