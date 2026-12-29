@@ -255,6 +255,12 @@ body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:1080px){.tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.tpldetail .dgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.tplgrid{grid-template-columns:minmax(0,1fr)}}
+.guard{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#DEE5EE;border:1px solid #DEE5EE;border-radius:14px;overflow:hidden;margin:0 0 18px}
+.guard div{background:#021129;color:#E8EEFC;padding:14px 16px}
+.guard b{display:block;font-family:Manrope;font-size:15px;margin-top:4px}
+.guard span{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:#A8BF3F;font-weight:700}
+.guard small{color:#B9C6DA;font-size:11.5px;line-height:1.45;display:block;margin-top:3px}
+@media(max-width:700px){.guard{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -282,13 +288,14 @@ body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   <section class="view on" id="view-fleet">
     <div class="head"><div class="crumb">Console / <b>Fleet</b></div>
     <h1>One stolen key should not upgrade every contract you run</h1>
-    <p class="sub">For teams running many Soroban contracts, the classic admin key is the single point of failure: leak it, and an attacker can upgrade the whole fleet. Testudo removes that key. A 2-of-3 quantum-safe quorum flips a fleet together, or nothing moves: one leaked signer key cannot upgrade anything. This console replays the proven full-story run (governor CBXIJWXY…AX5EY) from its starting point: vaults on v2, payments proposal open on v1. The live recording flip runs separately on the fresh quorum demo fleet (governor CA4MUQMW…PFAF, 2-of-3, nonce 4 at deploy).</p></div>
+    <p class="sub">Testudo removes the classic admin key. A 2-of-3 quantum-safe quorum flips a fleet together, or nothing moves. Live flip below targets governor CDLSUKSZ…WRRO; ledger replays the proven run.</p></div>
+    <div class="guard" aria-label="Approval guards"><div><span>Network-bound</span><b>Testnet only</b><small>Approval dies on another network</small></div><div><span>Expiry</span><b>20,000 ledgers</b><small>Stale approvals rejected on-chain</small></div><div><span>Per-fleet nonce</span><b>vaults 3 · payments 1</b><small>Replay fails, fleets independent</small></div><div><span>Epoch</span><b>1 · rotation kills pending</b><small>Governor CDLSUKSZ…WRRO, 17/17 tests</small></div></div>
     <div class="refstrip"><b>Shared reference · proven run</b><span class="sep">·</span><span>Proven-run governor <span class="mono">CBXIJWXY…AX5EY</span></span><button class="copybtn" data-copy="CBXIJWXYB3FSBZ4MZ2RHG44TR4K3CGDTOXLWAOHKF3XSAGW4RFTAX5EY">Copy ID</button><span class="sep">·</span><span id="refState">proven-run replay start: vaults v2 · payments v1, proposal open</span></div>
     <div class="fleets">
       <button class="fcard" id="card-vaults" aria-label="Select vaults fleet">
         <span class="top" style="display:flex"><span class="fname"><span class="avatar">V</span>vaults</span><span class="chip c-lime"><span class="dot" style="background:#7BAE2E"></span>Current</span></span>
         <span class="track" style="display:flex"><span class="node"><b>v1</b><span>superseded</span></span><span class="arr">→</span><span class="node live"><b>v2</b><span>3 contracts live</span></span></span>
-        <span class="fmeta" style="display:flex"><span class="chip c-grey">3 instances</span><span class="chip c-grey">tag · vaults</span><span class="chip c-grey">state intact</span></span>
+        <span class="fmeta" style="display:flex"><span class="chip c-grey">3 instances</span><span class="chip c-grey">tag · vaults</span><span class="chip c-grey">state preserved for compatible storage layouts</span></span>
       </button>
       <button class="fcard sel" id="card-payments" aria-label="Select payments fleet and open its proposal">
         <span class="top" style="display:flex"><span class="fname"><span class="avatar amber" id="payAvatar">P</span>payments</span><span class="chip c-amber" id="payChip"><span class="dot" style="background:#D99A16"></span>Proposal open · demo replay</span></span>
@@ -298,7 +305,7 @@ body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
     </div>
 
     <section class="sect" id="templates" aria-label="Fleet templates" style="margin-top:6px">
-      <div class="shead"><h2>Fleet templates</h2><p>Start from a proven shape instead of a blank governor. Pick a template to see its fleet structure and proposal flow. Vaults and payments were created from quorum-gated templates (vaults-v1, payments-v1) on the live quorum demo fleet; treasury and NFT collection are demo presets, labelled as such, with nothing deployed on-chain.</p></div>
+      <div class="shead"><h2>Fleet templates</h2><p>Start from a proven shape instead of a blank governor. Pick a template to see its fleet structure and proposal flow. Vaults and payments were created from quorum-gated templates (vaults-v1, payments-v1) on the hardened v2 fleet; treasury and NFT collection are demo presets, labelled as such, with nothing deployed on-chain.</p></div>
       <div class="tplgrid" id="tplGrid" role="group" aria-label="Choose a fleet template"></div>
       <section class="panel tpldetail" id="tplDetail" aria-live="polite"></section>
     </section>
@@ -312,7 +319,7 @@ body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
       <div class="cards3">
         <div class="scard"><span class="num">1</span><h3>Contracts share one reference</h3><p>Every contract in a fleet points at the same shared reference held by the governor. There is no per-contract admin key to leak, phish, or lose.</p></div>
         <div class="scard"><span class="num">2</span><h3>Two of three signers approve</h3><p>An upgrade needs two distinct ML-DSA-65 post-quantum signatures from the signer set, each bound to the fleet tag, the new code hash, and a nonce. A single or duplicate signer is rejected on-chain. Seeds never enter the browser.</p></div>
-        <div class="scard"><span class="num">3</span><h3>Governor flips, or nothing moves</h3><p>The governor verifies the quorum on-chain and flips the reference in one write. Single signer, duplicate signer, wrong key, replay, or tampered hash: rejected, fleet untouched, state intact.</p></div>
+        <div class="scard"><span class="num">3</span><h3>Governor flips, or nothing moves</h3><p>The governor verifies the quorum on-chain and flips the reference in one write. Single signer, duplicate signer, wrong key, replay, or tampered hash: rejected, fleet untouched, state preserved for compatible storage layouts.</p></div>
       </div>
     </section>
     <section class="sect" aria-label="Proof">
@@ -359,7 +366,7 @@ body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   <section class="view" id="view-history">
     <div class="head"><div class="crumb">Console / <b>History</b></div>
     <h1>History</h1>
-    <p class="sub">Append-only ledger for the proven full-story run (governor CBXIJWXY…AX5EY). Every flip, rotation and rejection, hash-addressed and linked to the explorer. The stress run (CCHN3LX2…OFROZ3), quorum proof run (CDZA4NUK…REZ5ULU) and live quorum demo fleet (CA4MUQMW…PFAF) are separate governors, labelled where they appear.</p></div>
+    <p class="sub">Append-only ledger for the proven full-story run (governor CBXIJWXY…AX5EY). Every flip, rotation and rejection, hash-addressed and linked to the explorer. The stress run (CCHN3LX2…OFROZ3), quorum proof run (CDZA4NUK…REZ5ULU) and hardened v2 fleet (CDLSUKSZ…WRRO) are separate governors, labelled where they appear.</p></div>
     <section class="panel">
       <div class="panel-h"><div><h2>Ledger · proven run</h2><p id="ledgerCount"></p></div>
       <div class="seg" role="group" aria-label="Filter ledger"><button class="on" data-filter="all">All</button><button data-filter="flip">Flips</button><button data-filter="rejected">Rejected</button></div></div>
@@ -371,15 +378,15 @@ body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   <section class="view" id="view-keys">
     <div class="head"><div class="crumb">Console / <b>Keys</b></div>
     <h1>Keys</h1>
-    <p class="sub">A 2-of-3 post-quantum signer set governs every fleet on the quorum governor. There is no classic admin key anywhere in the system, so there is nothing classic to leak, and one leaked signer is not enough.</p></div>
+    <p class="sub">A 2-of-3 post-quantum signer set governs every fleet on the quorum governor. There is no classic key in upgrade authority in the system, so there is nothing classic to leak, and one leaked signer is not enough.</p></div>
     <div class="keygrid">
       <section class="panel" style="margin:0">
-        <div class="panel-h"><div><h2>Approval quorum · live quorum demo fleet</h2><p>2-of-3 ML-DSA-65 signer set · governor CA4MUQMW…PFAF</p></div><span class="chip c-lime"><span class="dot" style="background:#7BAE2E"></span>Current</span></div>
+        <div class="panel-h"><div><h2>Approval quorum · hardened v2 fleet</h2><p>2-of-3 ML-DSA-65 signer set · governor CDLSUKSZ…WRRO</p></div><span class="chip c-lime"><span class="dot" style="background:#7BAE2E"></span>Current</span></div>
         <div class="kv">
           <div class="row"><span class="k">Algorithm</span><span class="v">ML-DSA-65</span></div>
           <div class="row"><span class="k">Type</span><span class="v">Post-quantum signature</span></div>
           <div class="row"><span class="k">Threshold</span><span class="v">2 of 3 distinct signers</span></div>
-          <div class="row"><span class="k">Quorum demo governor</span><span class="v mono" style="color:#1D4ED8">CA4MUQMW…PFAF</span></div>
+          <div class="row"><span class="k">Hardened v2 governor</span><span class="v mono" style="color:#1D4ED8">CDLSUKSZ…WRRO</span></div>
           <div class="row"><span class="k">Proven-run governor</span><span class="v mono" style="color:#1D4ED8">CBXIJWXY…AX5EY</span></div>
           <div class="row"><span class="k">Classic admin key</span><span class="v">Does not exist</span></div>
         </div>
@@ -406,19 +413,19 @@ body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 <aside class="drawer" id="drawer" aria-label="Open proposal">
   <div class="dhead"><span class="tag" id="drawerTag">Open proposal · demo replay</span><button class="x" id="drawerClose" aria-label="Close proposal">✕</button></div>
   <h2 id="drawerTitle">Upgrade vaults v1 → v2</h2>
-  <p class="desc" id="drawerDesc">Flips all 3 vaults contracts together in one write. payments is untouched. No classic admin key exists to leak.</p>
-  <div class="diff"><div class="box"><b>v1</b><span id="diffFrom">3 contracts now</span></div><span class="arrow">→</span><div class="box"><b>v2</b><span id="diffTo">after one flip</span></div></div>
+  <p class="desc" id="drawerDesc">Flips the vaults fleet together in one write. payments is untouched. No classic key can upgrade; approvals expire and are network-bound.</p>
+  <div class="diff"><div class="box"><b>v1</b><span id="diffFrom">fleet now</span></div><span class="arrow">→</span><div class="box"><b>v2</b><span id="diffTo">after one flip</span></div></div>
   <div class="steps">
-    <div class="step"><span class="sdot done" id="sd1">✓</span><div><b>Draft</b><p>Proposal bound to fleet tag + nonce</p></div></div>
+    <div class="step"><span class="sdot done" id="sd1">✓</span><div><b>Draft</b><p>Bound to network + expiry + nonce + epoch</p></div></div>
     <div class="step"><span class="sdot now" id="sd2">2</span><div><b>Collect 2-of-3 quorum</b><p id="step2p">Two distinct ML-DSA-65 approvals, verified on-chain</p></div></div>
-    <div class="step"><span class="sdot todo" id="sd3">3</span><div><b>Flip the fleet</b><p id="step3p">One write. All 3 contracts move, state intact</p></div></div>
+    <div class="step"><span class="sdot todo" id="sd3">3</span><div><b>Flip the fleet</b><p id="step3p">One write. The whole fleet moves, state preserved for compatible storage layouts</p></div></div>
   </div>
   <div class="alert"><span aria-hidden="true">⛨</span><div><b>Wrong-key attempt rejected.</b> A classic-signed transaction carrying a wrong-key ML-DSA approval failed on-chain and nothing moved. <a class="mono" href="https://stellar.expert/explorer/testnet/tx/f2664cb4eff9d2f7ce89b69b40ccf3275c2d357ecdb2dec70ff26c033827e840" target="_blank" rel="noopener">f2664cb4…e840</a></div></div>
   <div class="livebox" id="liveBox">
-    <h3>Live on testnet · quorum demo fleet · 2-of-3</h3>
-    <p id="liveStatus">This live flip targets the fresh quorum demo fleet (governor CA4MUQMW…PFAF), separate from the proven run above; it is the flip shown in the recording. Connect Freighter to sign the classic transaction; two ML-DSA-65 approvals from distinct signers are signed off-browser and pasted below. No wallet connected: Sign &amp; flip stays a labelled demo replay.</p>
+    <h3>Live on testnet · hardened v2 fleet · 2-of-3</h3>
+    <p id="liveStatus">This live flip targets the hardened v2 fleet (governor CDLSUKSZ…WRRO), separate from the proven run above; vaults sits on v1 after a quorum rollback, ready to flip. Connect Freighter to sign the classic transaction; two ML-DSA-65 approvals from distinct signers are signed off-browser and pasted below. No wallet connected: Sign &amp; flip stays a labelled demo replay.</p>
     <div class="rowbtns" role="group" aria-label="Live fleet tag"><button class="btn btn-s tag-on" id="tagVaults" aria-pressed="true">vaults</button><button class="btn btn-s" id="tagPayments" aria-pressed="false">payments</button></div>
-    <p class="mono" id="pendingApproval" style="margin-top:10px">Reading live quorum demo fleet state (governor CA4MUQMW…PFAF)…</p>
+    <p class="mono" id="pendingApproval" style="margin-top:10px">Reading hardened v2 fleet state (governor CDLSUKSZ…WRRO)…</p>
     <div class="rowbtns" style="margin-top:10px;align-items:center">
       <label class="mono" for="sigIndex1">Signer</label>
       <select id="sigIndex1" aria-label="First signer index" style="padding:6px;border:1px solid var(--line,#D8DEE9);border-radius:8px;font-family:inherit"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option></select>
@@ -446,7 +453,7 @@ body.drawer-open .tplgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
     <button class="btn btn-s" id="simulateBtn">Simulate first</button>
     <button class="btn btn-p" id="signBtn">Sign &amp; flip</button>
   </div>
-  <p class="demonote" id="demoNote">Proven-run replay: this flip already happened on-chain in the full-story run (governor CBXIJWXY…AX5EY); signing here without a wallet replays that scene and sends no new transaction. With a wallet and two pasted quorum signatures, Sign & flip instead flips the live quorum demo fleet (governor CA4MUQMW…PFAF).</p>
+  <p class="demonote" id="demoNote">Proven-run replay: this flip already happened on-chain in the full-story run (governor CBXIJWXY…AX5EY); signing here without a wallet replays that scene and sends no new transaction. With a wallet and two pasted quorum signatures, Sign & flip instead flips the hardened v2 fleet (governor CDLSUKSZ…WRRO).</p>
 </aside>
 
 <div class="palette-wrap" id="paletteWrap" role="dialog" aria-modal="true" aria-label="Command palette">
@@ -551,7 +558,7 @@ function completeFlip(liveEntry,liveToast){
  flipped=true;
  $("#sd3").className="sdot done";$("#sd3").textContent="✓";
  const liveCount=liveEntry?TESTUDO_CONFIG.instances[TESTUDO_CONFIG.fleetTag].length:2;
- $("#step3p").textContent="All "+liveCount+" contracts moved together, state intact";
+ $("#step3p").textContent="All "+liveCount+" contracts moved together, state preserved for compatible storage layouts";
  const tag=$("#drawerTag");tag.textContent="Executed · demo flow";tag.classList.add("done");
  $("#diffFrom").textContent="superseded";$("#diffTo").textContent=liveCount+" contracts live";
  const btn=$("#signBtn");btn.disabled=false;btn.textContent="View in History";
@@ -562,7 +569,7 @@ function completeFlip(liveEntry,liveToast){
  const v2=$("#payV2");v2.classList.remove("next");v2.classList.add("live");$("#payV2sub").textContent="2 contracts live";
  $("#payAvatar").classList.remove("amber");
  const chip=$("#payChip");chip.className="chip c-lime";chip.innerHTML='<span class="dot" style="background:#7BAE2E"></span>Current';
- $("#payMeta").insertAdjacentHTML("beforeend",'<span class="chip c-grey">state intact</span>');
+ $("#payMeta").insertAdjacentHTML("beforeend",'<span class="chip c-grey">state preserved for compatible storage layouts</span>');
  $("#refState").textContent="proven-run replay: vaults v2 · payments v2, flip executed";
  // proposals view
  $("#propAvatar").classList.remove("amber");
@@ -589,7 +596,7 @@ const TEMPLATES=[
   desc:"Yield vaults that must all move to patched code at once, or not at all.",
   instances:["vault-core","vault-strategy","vault-rewards"],tag:"vaults",
   from:{v:"v1",sub:"superseded",cls:""},to:{v:"v2",sub:"3 contracts live",cls:"live"},
-  flow:["Proposal bound to tag vaults + nonce","2-of-3 ML-DSA-65 quorum verified on-chain","One write flipped all 3 vaults, state intact"],
+  flow:["Proposal bound to tag vaults + nonce","2-of-3 ML-DSA-65 quorum verified on-chain","One write flipped all 3 vaults, state preserved for compatible storage layouts"],
   honest:"Real fleet: proven full-story run, governor CBXIJWXY…AX5EY, already on v2. Instance names show template roles; the count and flip are on-chain.",
   action:"View fleet",act:()=>{selectFleet("vaults");$("#card-vaults").scrollIntoView({behavior:"smooth",block:"center"})}},
  {id:"payments",name:"Payments",letter:"P",cls:"amber",status:"On-chain · proposal open",statusCls:"c-amber",dot:"#D99A16",
@@ -597,7 +604,7 @@ const TEMPLATES=[
   instances:["payments-router","payments-settlement"],tag:"payments",
   from:{v:"v1",sub:"2 contracts live",cls:""},to:{v:"v2",sub:"awaiting quorum",cls:"next"},
   flow:["Proposal bound to tag payments + nonce","Two of three signers approve, seeds off-browser","One write flips both contracts, vaults untouched"],
-  honest:"Real fleet: created from the payments-v1 template on the quorum demo fleet (governor CA4MUQMW…PFAF, 2-of-3); proven run replay above. Instance names show template roles.",
+  honest:"Real fleet: on the hardened v2 fleet (governor CDLSUKSZ…WRRO, 2-of-3); proven run replay above. Instance names show template roles.",
   action:"Open proposal",act:()=>{selectFleet("payments");openDrawer()}},
  {id:"treasury",name:"Treasury",letter:"T",cls:"cobalt",status:"Template · demo only",statusCls:"c-grey",dot:"#8494AD",
   desc:"Treasury, payroll, grants and reserve contracts under one upgrade authority.",
@@ -610,7 +617,7 @@ const TEMPLATES=[
   desc:"Collection, mint, royalties and marketplace contracts that version as one family.",
   instances:["collection-core","mint","royalties","marketplace","staking","metadata"],tag:"nft-collection",
   from:{v:"v1",sub:"template current",cls:"live"},to:{v:"v2",sub:"draft, not proposed",cls:"next"},
-  flow:["Draft proposal bound to tag nft-collection + nonce","2-of-3 ML-DSA-65 quorum, seeds off-browser","Governor flips all 6 together, state intact"],
+  flow:["Draft proposal bound to tag nft-collection + nonce","2-of-3 ML-DSA-65 quorum, seeds off-browser","Governor flips all 6 together, state preserved for compatible storage layouts"],
   honest:"Demo preset only: no NFT fleet is deployed on-chain and no proposal exists yet. Applying it previews structure and flow; it sends no transaction.",
   action:"Preview proposal flow",act:null}
 ];
@@ -635,7 +642,7 @@ function renderTplDetail(){
     <div class="flowdiag" aria-label="Fleet structure">
      <span class="fnode gov"><b>Governor</b><span>2-of-3 ML-DSA-65 quorum</span></span><span class="arr">→</span>
      <span class="fnode ref"><b>Shared reference</b><span>tag · ${t.tag}</span></span><span class="arr">→</span>
-     <span class="fnode"><b>${t.instances.length} instances</b><span>state intact on flip</span></span>
+     <span class="fnode"><b>${t.instances.length} instances</b><span>state preserved for compatible storage layouts on flip</span></span>
     </div>
     <div class="instlist">${t.instances.map(i=>`<span class="inst">${i}</span>`).join("")}</div>
     <span class="track" style="display:flex"><span class="node ${t.from.cls}"><b>${t.from.v}</b><span>${t.from.sub}</span></span><span class="arr">→</span><span class="node ${t.to.cls}"><b>${t.to.v}</b><span>${t.to.sub}</span></span></span>
@@ -752,18 +759,17 @@ async function verifyTx(hash,expect){
    deploy_fleet x2 -> upgrade. Existing governors hold an earlier signer set,
    a fresh browser key cannot flip them, so never target them. */
 const TESTUDO_CONFIG={
- governor:"CA4MUQMWZE3VUR7ZEY5GN5UU4SIT7L6A7K3QFDIE7G4TTK3MUFX3PFAF", // fresh quorum demo fleet, 2-of-3, nonce 4 at deploy
+ governor:"CDLSUKSZBLPYK2WO2PIBRLJIA77RDX54VIUVQD3IVSVN5OIRYRYYWRRO", // hardened v2 fleet, 2-of-3, nonce 4 at deploy
  simSource:"GBM7XGZWS4RW7LZIVNZORTZG5YWHATARN2CEW3EZRZ6ZVJEKBN2WHUJB", // read-only simulation source
  rpcUrl:RPC,
  networkPassphrase:"Test SDF Network ; September 2015", // Stellar testnet
  explorerTx:EXPLORER,
  approvalSpecReady:true,
- threshold:2, signerCount:3, signerSetSha256:"51c1bdfa89210ffdb1822fd836991ab0648db046535a865a90160184a83b2c74",
- fleetV1Wasm:"d001e8f99fd9da8ba864a4ca26aebbc13bbe6e101e08aa38ae60e2c77183c2df",
- fleetV2Wasm:"dc0d3190be2a8544bb06670fe65f4de91df28adba79d0b39cfdf1335275b98a1",
- fleetTag:"vaults", // recording order: vaults flips first (nonce 4), then payments (nonce 5)
- instances:{vaults:["CDVJ4CNTDYJDSBQQDYPRRRG3L6A2LQBC4NKOPKN5F6JTQUYQE3T2K4NE","CCGEBY6IMWWYOU5UTROOCJO3E74PD4LHGSGCIV3ZNAZVB3E4ZMRFNSQG","CD7DWUNDADZAVR2Q7SMACJRI3ZVVPMOKTMG6JK3MO7IUCN3VTHKOWAHI"],
-  payments:["CATWKXHYMVGW7TKIWI3SLOOUT3RHGKVVJSZIBMIQD6FY2HJT6PS2FMKC","CCPE7LEBFDCSX7KWRSMIU6KDFVSGUSVD3GFQI3WC6FISCBOD3OWFKHXM"]}
+ threshold:2, signerCount:3,
+ fleetV1Wasm:"4170d3d6655572ceafc05e2e600730dbbfb15442128575f8f0763d26e1d5818f",
+ fleetV2Wasm:"6b933f3fd45256e506ec713733888992d8f7356e605c474a6272c28c57e5f23f",
+ fleetTag:"vaults", // vaults rolled back to v1, ready to flip; payments on v2
+ instances:{vaults:["CD26VCDWFDQZFJYSKRBIGL7NOM5GXQQLZVRKBSMVY3BV42NNV7LIHCW4"],payments:["CAE246U3FLSHVQBTANO5QFBCMNCLR4RRVQ6ORTTNOWRRQL3X3WT6LMDR"]}
 };
 /* Exact approval payloads (spec byte for byte):
    "testudo-<action>-v1:" || governorStrkey || ":" || tag || ":"
@@ -773,11 +779,11 @@ const _enc=new TextEncoder();
 function _cat(parts){let n=0;for(const p of parts)n+=p.length;const o=new Uint8Array(n);let i=0;for(const p of parts){o.set(p,i);i+=p.length}return o}
 function _hexBytes(h){const o=new Uint8Array(h.length/2);for(let i=0;i<o.length;i++)o[i]=parseInt(h.substr(i*2,2),16);return o}
 function _u64be(n){const o=new Uint8Array(8);let v=BigInt(n);for(let i=7;i>=0;i--){o[i]=Number(v&255n);v>>=8n}return o}
-function approvalPayload(action,governor,tag,wasmHex,nonce){
- const domain=action==="create"?"testudo-create-fleet-v1":"testudo-upgrade-v1";
+function approvalPayload(action,governor,tag,wasmHex,nonce,epoch,expiry,networkId){
+ const domain=action==="create"?"testudo-create-fleet-v2":"testudo-upgrade-v2";
  return {context:_enc.encode(domain),
-  message:_cat([_enc.encode(domain+":"),_enc.encode(governor),_enc.encode(":"),
-   _enc.encode(tag),_enc.encode(":"),_hexBytes(wasmHex),_enc.encode(":"),_u64be(nonce)])};
+  message:_cat([_enc.encode(domain+":"),_enc.encode(governor),_enc.encode(":"),networkId||new Uint8Array(32),_enc.encode(":"),
+   _enc.encode(tag),_enc.encode(":"),_hexBytes(wasmHex),_enc.encode(":"),_u64be(epoch||0),_enc.encode(":"),_u64be(nonce),_enc.encode(":"),_u64be(expiry||0).slice(4)])};
 }
 
 const wallet={address:null,network:null,api:null,installed:null};
@@ -792,7 +798,7 @@ function setWalletUI(){
   st.className="chip c-grey";
   st.innerHTML='<span class="dot" style="background:#8494AD"></span>'+(wallet.installed===false?"Freighter not found · demo replay":"No wallet · demo replay");
   btn.textContent=wallet.installed===false?"Install Freighter":"Connect wallet";
-  $("#liveStatus").textContent="This live flip targets the fresh quorum demo fleet (governor CA4MUQMW…PFAF), separate from the proven run above; it is the flip shown in the recording. Connect Freighter to sign the classic transaction; two ML-DSA-65 approvals from distinct signers are signed off-browser and pasted below. No wallet connected: Sign & flip stays a labelled demo replay.";
+  $("#liveStatus").textContent="This live flip targets the hardened v2 fleet (governor CDLSUKSZ…WRRO), separate from the proven run above; vaults sits on v1 after a quorum rollback, ready to flip. Connect Freighter to sign the classic transaction; two ML-DSA-65 approvals from distinct signers are signed off-browser and pasted below. No wallet connected: Sign & flip stays a labelled demo replay.";
   return;
  }
  const wrongNet=wallet.network&&wallet.network!=="TESTNET";
@@ -802,11 +808,11 @@ function setWalletUI(){
  $("#liveStatus").textContent=wrongNet
   ?"Wallet is on "+wallet.network+". Switch Freighter to Testnet; live signing is blocked on any other network."
   :(TESTUDO_CONFIG.approvalSpecReady
-    ?"Wallet connected on testnet. Paste two off-browser ML-DSA-65 signatures from distinct signers, then Sign & flip submits the live quorum demo fleet upgrade (governor CA4MUQMW…PFAF). The seed never enters this browser."
+    ?"Wallet connected on testnet. Paste two off-browser ML-DSA-65 signatures from distinct signers, then Sign & flip submits the hardened v2 fleet upgrade (governor CDLSUKSZ…WRRO). The seed never enters this browser."
     :"Wallet connected. Live flip is wired; switch to testnet to run it.");
  $("#demoNote").textContent=liveReady()
-  ?"Live quorum demo fleet flow (governor CA4MUQMW…PFAF). Freighter signs the classic transaction; ML-DSA-65 seeds never enter this browser, only the pasted signatures do."
-  :"Proven-run replay: this flip already happened on-chain in the full-story run (governor CBXIJWXY…AX5EY); signing here without a wallet replays that scene and sends no new transaction. With a wallet and pasted signature, Sign & flip instead flips the live quorum demo fleet (governor CA4MUQMW…PFAF).";
+  ?"Hardened v2 fleet flow (governor CDLSUKSZ…WRRO). Freighter signs the classic transaction; ML-DSA-65 seeds never enter this browser, only the pasted signatures do."
+  :"Proven-run replay: this flip already happened on-chain in the full-story run (governor CBXIJWXY…AX5EY); signing here without a wallet replays that scene and sends no new transaction. With a wallet and pasted signature, Sign & flip instead flips the hardened v2 fleet (governor CDLSUKSZ…WRRO).";
 }
 
 /* Load Freighter API + stellar-sdk lazily from CDN.
@@ -893,19 +899,19 @@ async function readCall(method,args){
 }
 async function refreshLiveState(){
  const S=await sdk();
- liveState.nonce=Number(await readCall("nonce"));
+ liveState.epoch=Number(await readCall("epoch_view"));liveState.nonce=Number(await readCall("nonce_for",[S.nativeToScVal("upgrade:"+TESTUDO_CONFIG.fleetTag,{type:"string"})]));liveState.expiry=(await (await sdk()).rpc.Server(TESTUDO_CONFIG.rpcUrl).getLatestLedger()).sequence+17000;
  try{liveState.threshold=Number(await readCall("threshold"));liveState.signerCount=Number(await readCall("signer_count"))}catch{}
  const hex=v=>v?[...v].map(b=>b.toString(16).padStart(2,"0")).join(""):null;
  liveState.paymentsWasm=hex(await readCall("current_wasm",[S.nativeToScVal("payments",{type:"string"})]));
  liveState.vaultsWasm=hex(await readCall("current_wasm",[S.nativeToScVal("vaults",{type:"string"})]));
  const ver=h=>h===TESTUDO_CONFIG.fleetV1Wasm?"v1":h===TESTUDO_CONFIG.fleetV2Wasm?"v2":"unknown wasm";
  $("#pendingApproval").textContent=
-  "Pending quorum approval · live quorum demo fleet · upgrade "+TESTUDO_CONFIG.fleetTag+" → v2 · governor "+shortAddr(TESTUDO_CONFIG.governor)+
+  "Pending quorum approval · hardened v2 fleet · upgrade "+TESTUDO_CONFIG.fleetTag+" → v2 · governor "+shortAddr(TESTUDO_CONFIG.governor)+
   " · quorum "+(liveState.threshold||2)+"-of-"+(liveState.signerCount||3)+
   " · wasm "+TESTUDO_CONFIG.fleetV2Wasm.slice(0,8)+"… · nonce "+liveState.nonce+
   " · payments now "+ver(liveState.paymentsWasm)+", vaults "+ver(liveState.vaultsWasm)+
   ". Sign off-browser with two distinct signer seeds: pq-signer sign <seed-a> "+TESTUDO_CONFIG.governor+" "+TESTUDO_CONFIG.fleetTag+" "+
-  TESTUDO_CONFIG.fleetV2Wasm+" "+liveState.nonce+" and the same with <seed-b>; paste both, set their signer indices.";
+  TESTUDO_CONFIG.fleetV2Wasm+" "+liveState.nonce+" "+liveState.epoch+" "+liveState.expiry+" (set TESTUDO_NETWORK_ID_HEX=sha256 of passphrase) and the same with <seed-b>; paste both, set their signer indices.";
  return liveState;
 }
 function pastedSignature(sel,label){
@@ -935,6 +941,7 @@ async function upgradeTx(){
    S.nativeToScVal(TESTUDO_CONFIG.fleetTag,{type:"string"}),
    S.xdr.ScVal.scvBytes(_hexBytes(TESTUDO_CONFIG.fleetV2Wasm)),
    S.nativeToScVal(BigInt(liveState.nonce),{type:"u64"}),
+   S.xdr.ScVal.scvU32(liveState.expiry),
    approvals))
   .setTimeout(180).build();
  try{return await server.prepareTransaction(tx)} // simulation gate
@@ -1004,25 +1011,26 @@ refreshLiveState().catch(()=>{});
  }catch(e){
   $("#sd2").className="sdot now";$("#sd2").textContent="2";
   $("#sd3").className="sdot todo";$("#sd3").textContent="3";
-  toast("Live flow: "+(e&&e.message||e));
+  $("#sigPaste").value="";$("#sigPaste2").value="";toast("Live flow: "+(e&&e.message||e)+" · pasted signatures cleared");
  }finally{
   if(!flipped){btn.disabled=false;sim.disabled=false;btn.textContent="Sign & flip"}
  }
 }
 function setLiveTag(tag){
+ $("#sigPaste").value="";$("#sigPaste2").value="";
  TESTUDO_CONFIG.fleetTag=tag;
  const other=tag==="vaults"?"payments":"vaults";
  const n=TESTUDO_CONFIG.instances[tag].length;
  $("#drawerTitle").textContent="Upgrade "+tag+" v1 \u2192 v2";
- $("#drawerDesc").textContent="Flips all "+n+" "+tag+" contracts together in one write. "+other+" is untouched. No classic admin key exists to leak.";
+ $("#drawerDesc").textContent="Flips all "+n+" "+tag+" contracts together in one write. "+other+" is untouched. No classic key can upgrade; approvals expire and are network-bound.";
  if(!flipped){$("#diffFrom").textContent=n+" contracts now";$("#diffTo").textContent="after one flip";
-  $("#step3p").textContent="One write. All "+n+" contracts move, state intact";}
+  $("#step3p").textContent="One write. All "+n+" contracts move, state preserved for compatible storage layouts";}
  for(const [id,t] of [["#tagVaults","vaults"],["#tagPayments","payments"]]){
   $(id).classList.toggle("tag-on",t===tag);$(id).setAttribute("aria-pressed",String(t===tag));}
- refreshLiveState().catch(()=>{$("#pendingApproval").textContent="Live quorum demo fleet state (governor CA4MUQMW\u2026PFAF) unreachable from this browser; connect wallet and retry."});
+ refreshLiveState().catch(()=>{$("#pendingApproval").textContent="Hardened v2 fleet state (governor CDLSUKSZ\u2026WRRO) unreachable from this browser; connect wallet and retry."});
 }
 for(const [id,tag] of [["#tagVaults","vaults"],["#tagPayments","payments"]])$(id).addEventListener("click",()=>setLiveTag(tag));
-refreshLiveState().catch(()=>{$("#pendingApproval").textContent="Live quorum demo fleet state (governor CA4MUQMW…PFAF) unreachable from this browser; connect wallet and retry."});
+refreshLiveState().catch(()=>{$("#pendingApproval").textContent="Hardened v2 fleet state (governor CDLSUKSZ…WRRO) unreachable from this browser; connect wallet and retry."});
 
 /* Login rules: signed out after 30 minutes of no activity.
    No server session exists; this drops the wallet connection

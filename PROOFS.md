@@ -104,7 +104,7 @@ attempts are real FAILED transactions, not simulation errors.
 2. **Rejected upgrade:** classic-signed tx carrying a wrong-key
    ML-DSA approval FAILED on-chain; nonce and both fleets unchanged.
 3. **Cross-fleet isolation:** valid key-A approval (earlier run) flipped `vaults`
-   v1 -> v2 in one write (state intact, `shield_status` live) while
+   v1 -> v2 in one write (state preserved for compatible storage layouts, `shield_status` live) while
    `payments` stayed v1.
 4. **Rejected rotation:** attacker-signed rotation to an attacker key
    FAILED on-chain; stored pubkey unchanged.
@@ -212,37 +212,34 @@ Key txs: deploy `0ca8f06e3e86f45a7477804f98bbc555723332b1d486f31a1ec97fe4b54cd51
 `d4c683e92068cb4257fadb9c515204649c270d7136da3f428794a90fcc0dfcdb`, rotate signers `3fdad4ccd5372ea0b92093b4b224e4c3d4e59c8e69085d3700da5d71dabd02f8`,
 payments new-quorum flip `c02f21832bbd05049d96ebfd17a93e1ccb7f1e5300502e1a1f11b81d93b07cc4`.
 
-Fresh demo fleet (all v1, live-flip ready): governor `CA4MUQMWZE3VUR7ZEY5GN5UU4SIT7L6A7K3QFDIE7G4TTK3MUFX3PFAF`,
+Earlier demo fleet (superseded by hardened v2 run below): governor `CA4MUQMWZE3VUR7ZEY5GN5UU4SIT7L6A7K3QFDIE7G4TTK3MUFX3PFAF`,
 nonce 4, 2-of-3, signer-set sha256 `51c1bdfa89210ffdb1822fd836991ab0648db046535a865a90160184a83b2c74`,
 vaults x3 + payments x2 via templates. Flip vaults at nonce 4, payments at 5.
 
-## Example vault under the governor (2026-12-27, testnet)
 
-A thin but real vault, not a counter: `contracts/vault-v1` holds
-native XLM (SAC `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`)
-with per-user balances and a total; `contracts/vault-v2` adds an
-admin pause switch. Two vault instances were deployed against the
-governor's CAP-85 reference (tag `vault-example`), funded with real
-deposits, attacked, then flipped v1 -> v2 by a 2-of-3 ML-DSA-65
-quorum in one write. Driver: `scripts/vault.mjs`. Unit tests 7/7
-(v1 3, v2 4, including pause and overdraw rejection).
+---
 
-Governor `CAKSWEQICQCCYE4A4JCOIZ52PYD5RMRMAOHXBZTQHU4FVGNLBNSRGMQT`
-(2-of-3), vault-a `CCX7W7GOGMFIXPGRTTCOBYCWL2JHBLUMPXZSJMEB7UPJQUWJWSDSVWAR`,
-vault-b `CCW7MEPA73A2MSEIA7SO23HAYGK3R3N4G6GLX5N24OOZQS3H2YO2QOXC`.
-Wasm: vault v1 `8313a29081a66669ebdcd8057acc0b42b44ec8437314997fba3deb68c0062201`,
-vault v2 `44227fc1fee1a5485371be88d4dbc1007df17db513b6f75fe3f79342bc6e5a7f`.
+## Hardened v2 run — Stellar testnet, 2026-12-29
 
-| check | verdict | evidence | tx |
-|---|---|---|---|
-| real_balances_v1 | PASS live | A: deployer 20 + second user 10 = 30 XLM after 25+10 deposits and a 5 XLM withdrawal; B: 7 XLM | `c77c498c…`, `29e3d7df…`, `44435331…`, `312050b2…` |
-| wrong_key_upgrade | PASS rejected on-chain | attacker claiming signer index 0, FAILED | `5a2abe90fb380c8c444710124b66b842c2c7d35bd38c12028b241ea71d57e638` |
-| single_signer_upgrade | PASS rejected on-chain | 1 of 2 required, FAILED | `0c459bb229ab9ca916e98db7350fc27f61f9de66ad325f332ddaa92d8695e558` |
-| quorum_flip_state_intact | PASS live | both vaults v2 `quantum-governed`, every balance and total identical before/after (A 30 XLM, B 7 XLM) | `b15d347104d18445c077cd1985d3f25adece31639996ae526003d9d974346bcf` |
-| v2_pause_blocks_deposit | PASS simulation rejected | paused deposit `Error(Contract, #3)`, balances readable while paused | pause `5ec0c3e8…`, unpause `5b0492b6…` |
-| v2_withdraw_works | PASS live | deployer withdrew remaining 20 XLM on v2; A total 10 XLM (second user) | `25f97035b1a42d8c98666a732051fb185a3f2b4f148cf056f507cb6e878ede4a` |
-| replay_spent_quorum | PASS rejected on-chain | spent-nonce quorum, FAILED | `80dfb9053aa277b806a6fa2cc8d3a4d0078aa60773d65c07e740e43803c2f17c` |
+Governor `CDLSUKSZBLPYK2WO2PIBRLJIA77RDX54VIUVQD3IVSVN5OIRYRYYWRRO`, 2-of-3 ML-DSA-65,
+epoch 1, per-fleet nonces vaults 3 / payments 1 / rotate 1. Approvals bind
+network id, expiry (20,000-ledger window), per-scope nonce and epoch.
+Driver `scripts/proof-v2.mjs`. Unit tests 17/17.
 
-Explorer: https://stellar.expert/explorer/testnet/tx/<hash>
+| check | verdict | tx |
+|---|---|---|
+| expired approval | FAILED on-chain | `cb5632f313e73fbd245efcf840c831992733be49be7d3acacdad091a497d9178` |
+| expiry too far | FAILED on-chain | `56da3546fb680b3a67f240b317ce12d23a5c390504dd4307ea2c4e19530fca7c` |
+| exact threshold (3 for threshold 2) | FAILED on-chain | `44c532b538fb834957b465cf19c9a09088bb463e2ea6fd88e23d734904765f5f` |
+| cross-fleet independence | pending payments landed after vaults flip | `79b1f75d45542e2339f40871db3a9bfd7e5b63591780004513adc1bc6184fdd1` |
+| replay spent nonce | FAILED on-chain | `2bf7513787e1eb1899de9a5355c3c0177cd1ba1ebab734b24f4ee246c3db9bde` |
+| cancel kills pending | FAILED on-chain | `754d72d1907d17870475b37035ee9c52573795d3ba5aff88fd28b25fb813e7a1` |
+| rotation to epoch 1 | SUCCESS | `8964589309dd04531d0782ab0a935e603843f784711cc153e2d6a396bf448b65` |
+| quorum rollback vaults to v1 | SUCCESS | `03a61ad3cfed5177717b7d893fa9bb19d47a7848159e9a2b84c7f5c549666e5c` |
+| extend all TTL | SUCCESS | `fa66e314c3444739fde112691c5df81aeda89f143a938473dc2f34031c1df867` |
 
-Caveat: governor `CAKSWEQICQCCYE4A4JCOIZ52PYD5RMRMAOHXBZTQHU4FVGNLBNSRGMQT` in this run is a minimal governor scaffold with the same constructor, approval payloads, and create/upgrade ABI as the repo governor, not the repo governor wasm. Vault wasm hashes above are from the staged vault code in this repo.
+Instances: vaults `CD26VCDWFDQZFJYSKRBIGL7NOM5GXQQLZVRKBSMVY3BV42NNV7LIHCW4`,
+payments `CAE246U3FLSHVQBTANO5QFBCMNCLR4RRVQ6ORTTNOWRRQL3X3WT6LMDR`.
+Honest limits: direct CAP-85 instances are invisible to the registry, TTL
+extension covers references and governor, expiry is submission-relative,
+same-scope races are first-wins, quorum loss is unrecoverable.
