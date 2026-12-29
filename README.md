@@ -6,7 +6,7 @@
 
 **A 2-of-3 quantum-safe quorum upgrades your whole contract fleet, or nothing moves.** Testudo is an upgrade governor for teams running many Soroban contracts: every contract in a fleet points at one shared executable reference, and flipping it only happens with ML-DSA-65 quorum approvals verified on-chain — one leaked signer key is not enough.
 
-[**Try it live →** testudo.iyforge.xyz](https://testudo.iyforge.xyz) · [Watch the demo](https://youtu.be/7iuMcEN10Zc) · [Proof transactions](#proof-not-promises) · [Architecture](#architecture) · [Check it yourself](#check-it-yourself)
+[**Try it live →** testudo.iyforge.xyz](https://testudo.iyforge.xyz) · [Watch the demo](https://youtu.be/7iuMcEN10Zc) · [Proof transactions](#proof-not-promises) · [Architecture](#architecture) · [How to run](#how-to-run)
 
 ![Stellar Hacks Full Orbit](https://img.shields.io/badge/Stellar%20Hacks-Full%20Orbit-021129?style=flat-square) ![CAP-85](https://img.shields.io/badge/CAP--85-executable%20references-3B5BDB?style=flat-square) ![CAP-87](https://img.shields.io/badge/CAP--87-ML--DSA-5C940D?style=flat-square) ![No classic admin key](https://img.shields.io/badge/classic%20admin%20key-none%20%E2%9C%93-2F7A55?style=flat-square) ![Tests 15/15](https://img.shields.io/badge/tests-15%2F15-2F7A55?style=flat-square)
 
@@ -24,7 +24,7 @@
 - [How it works](#how-it-works)
 - [Architecture](#architecture)
 - [Sponsor features, and where they live](#sponsor-features-and-where-they-live)
-- [Check it yourself](#check-it-yourself)
+- [How to run](#how-to-run)
 - [Repository map](#repository-map)
 - [Security and trust model](#security-and-trust-model)
 - [Objections, answered honestly](#objections-answered-honestly)
@@ -179,7 +179,9 @@ The design split is deliberate: the signers propose, the chain decides. Signatur
 | **Soroban RPC** | Console live verification of every flip and rejection, plus simulation as the pre-submit gate. |
 | **stellar.expert** | Every proof claim in this README links to the transaction or contract. |
 
-## Check it yourself
+## How to run
+
+**Prerequisites:** Rust (stable, 2021 edition; contracts pin `soroban-sdk` 30.1.0), the Stellar CLI with CAP-85/CAP-87 testnet support, Node.js 18 or newer, and Python 3 only if you serve the console locally. **Environment variables: none required.** No secrets are needed to run the tests or the console; the testnet scripts generate their own throwaway keys locally into a gitignored folder and never print them.
 
 ```bash
 git clone https://github.com/Olayeniii/testudo && cd testudo
@@ -189,7 +191,16 @@ cargo build --release -p pq-signer    # off-chain ML-DSA-65 signer
 node scripts/quorum.mjs               # fresh testnet deploy + quorum attack suite
 ```
 
-The quorum script deploys its own governor and fleets on testnet and runs single-signer, duplicate, non-member, replay, cross-action/tag, and rotation attacks against them (see PROOFS.md). Secrets are generated locally into a gitignored folder and never printed. The console needs no keys: open https://testudo.iyforge.xyz, or serve `console/index.html` as a static file.
+**Start the demo console** (no build step, no keys):
+
+```bash
+python3 -m http.server 8000 --directory console
+# then open http://localhost:8000
+```
+
+Or use the live deployment: https://testudo.iyforge.xyz
+
+The quorum script deploys its own governor and fleets on testnet and runs single-signer, duplicate, non-member, replay, cross-action/tag, and rotation attacks against them (see PROOFS.md).
 
 ## Repository map
 
@@ -197,6 +208,8 @@ The quorum script deploys its own governor and fleets on testnet and runs single
 |---|---|
 | `contracts/governor` | Fleet references, signer set, nonce. Verifies ML-DSA-65 quorum approvals, flips references, rotates the signer set. |
 | `contracts/fleet-v1`, `contracts/fleet-v2` | Example fleet code. Same storage layout, counters survive the flip. |
+| `contracts/vault-v1`, `contracts/vault-v2` | Thin native-XLM vault example (v2 adds admin pause), flipped under the governor on testnet. |
+| Fleet templates (vaults, payments, game) | Quorum-gated template registry in the governor: approved code registered once, new fleets created from it under the same quorum. Treasury/NFT entries in the console are labelled demo presets. |
 | `tools/pq-signer` | Off-chain signer. Single-use approvals bound to governor + tag + Wasm hash + nonce. |
 | `console/index.html` | Static console: fleet state, proposal drawer, ledger verified live against RPC, wallet connect. |
 | `scripts/` | Quorum, demo-fleet, and historical kill-gate/full-story/stress drivers against testnet. |
@@ -216,14 +229,14 @@ Attacked hard on testnet; full results with transaction evidence in `PROOFS.md`.
 
 ![Keys view: no classic admin key](readme-assets/keys-view.png)
 
-## A real vault under the governor
+## A vault under the governor (native XLM on testnet)
 
 The fleet examples above store a name and a counter. This one holds
 money. `contracts/vault-v1` is a thin Soroban vault: users deposit
 native XLM, the vault tracks per-user balances and a total, and
 withdrawals pay out up to the tracked balance. Two vaults were
 deployed against the governor's reference on testnet, funded with
-real deposits (30 XLM in one, 7 XLM in the other), and flipped to
+native XLM on testnet (30 XLM in one, 7 XLM in the other), and flipped to
 `contracts/vault-v2`, which adds an admin pause switch, by a 2-of-3
 quantum-safe quorum in one write. Every balance was identical after
 the flip, the pause blocked deposits on v2, and a withdrawal on v2
