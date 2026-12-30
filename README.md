@@ -300,7 +300,7 @@ MIT
 ## Operations runbook
 
 - Signer ceremony: distinct people/devices per signer, offline seeds, verify pubkey hashes out of band, constructor and rotation countersignatures from every signer, threshold at least 2 with spare signer (2-of-3 minimum, 3-of-5 for treasury).
-- Approvals expire (max ~5.8 days, default ~1 day), are network-bound, per-scope nonce, exact threshold. Leaked approval: quorum cancel_scope or rotate; rotation kills all pending.
+- Approvals expire (max 20,000 ledgers, ~28 hours at 5s per ledger), are network-bound, per-scope nonce, exact threshold. Leaked approval: quorum cancel_scope or rotate; rotation kills all pending.
 - TTL: permissionless extend_all_ttl keeper (refs+governor only; fleet instance/Wasm TTLs checked separately) weekly, alert below 100k ledgers, fund keeper, restore archived entries before use. Instance/Wasm entries need their own checks.
 - Rollback: quorum-sign previous Wasm hash (canary tag first, storage-layout check). No pause/admin escape by design; losing quorum is unrecoverable.
 - Classic deployer only adds instances (registry capped); protect it, audit instances() before flips.

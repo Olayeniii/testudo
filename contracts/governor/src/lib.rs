@@ -13,21 +13,30 @@
 //! fleet instances. TTL extension is permissionless.
 //!
 //! BREAKING CHANGE vs single-key governor: constructor takes
-//! (admin, signers: Vec<BytesN<1952>>, threshold: u32) and gated
-//! methods take Vec<Approval> { signer_index, signature } instead of
-//! one signature. Previously deployed governors are unaffected
+//! (admin, signers: Vec<BytesN<1952>>, threshold: u32,
+//! countersignatures: Vec<Approval>) and gated methods take
+//! Vec<Approval> { signer_index, signature } instead of one
+//! signature. Previously deployed governors are unaffected
 //! (immutable code); drivers/console must target new governors with
-//! the new ABI. Upgrade/create payload bytes are unchanged, so
-//! existing pq-signer sign/sign-create output is reusable per signer.
+//! the new ABI. WARNING: upgrade/create payload bytes changed in v2.
+//! Old pq-signer sign/sign-create output is NOT reusable: every
+//! approval must be freshly signed over the network-bound payload
+//! below, including epoch, per-scope nonce and expiry ledger.
 //!
-//! Payloads v2/v3 (domain-separated, bind governor+params+epoch+per-scope nonce+expiry ledger):
-//!   upgrade: "testudo-upgrade-v2:" gov ":" tag ":" wasm ":" nonceBE
-//!   create:  "testudo-create-fleet-v2:" gov ":" tag ":" wasm ":" nonceBE
-//!   rotate:  "testudo-rotate-signers-v3:" gov ":" thresholdBE
-//!              ":" countBE (":" pubkey)* ":" nonceBE
-//!   template:"testudo-register-template-v2:" gov ":" name ":" wasm ":" nonceBE
-//!   from-tpl:"testudo-create-from-template-v2:" gov ":" tag ":" name
-//!              ":" wasm ":" nonceBE
+//! Payloads v2/v3 (domain-separated; prefix binds governor+network id,
+//! tail binds epoch+per-scope nonce+expiry ledger, all big-endian):
+//!   prefix:  domain gov ":" network_id
+//!   tail:    ":" epochBE ":" nonceBE ":" expiryBE
+//!   upgrade: prefix "testudo-upgrade-v2:" ":" tag ":" wasm tail
+//!   create:  prefix "testudo-create-fleet-v2:" ":" tag ":" wasm tail
+//!   rotate:  prefix "testudo-rotate-signers-v3:" ":" thresholdBE
+//!              ":" countBE (":" pubkey)* tail
+//!   template:prefix "testudo-register-template-v2:" ":" name ":" wasm tail
+//!   from-tpl:prefix "testudo-create-from-template-v2:" ":" tag ":" name
+//!              ":" wasm tail
+//!   cancel:  prefix "testudo-cancel-v1:" ":" scope tail
+//!   init:    "testudo-init-v2:" gov ":" admin ":" network_id ":"
+//!              thresholdBE ":" countBE (":" pubkey)*
 //! Rotation also requires a countersignature from EVERY new signer
 //! over the rotate payload (proof of possession; no garbage set).
 //!
@@ -45,7 +54,7 @@ pub const PUBLIC_KEY_LEN: usize = 1952;
 pub const SIGNATURE_LEN: usize = 3309;
 pub const MAX_SIGNERS: u32 = 7;
 pub const MIN_THRESHOLD: u32 = 2;
-pub const MAX_EXPIRY_WINDOW: u32 = 20_000; // ledgers, ~5.8 days at 5s
+pub const MAX_EXPIRY_WINDOW: u32 = 20_000; // ledgers, ~28 hours at 5s
 pub const UPGRADE_CONTEXT: &[u8] = b"testudo-upgrade-v2";
 pub const CREATE_CONTEXT: &[u8] = b"testudo-create-fleet-v2";
 pub const ROTATE_CONTEXT: &[u8] = b"testudo-rotate-signers-v3";

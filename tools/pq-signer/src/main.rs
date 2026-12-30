@@ -4,12 +4,20 @@
 //! Usage:
 //!   pq-signer keygen <seed-file>            # writes seed (hex, 0600), prints pubkey hex
 //!   pq-signer pubkey <seed-file>            # prints pubkey hex
-//!   pq-signer sign <seed-file> <governor-strkey> <tag> <wasm-hash-hex> <nonce>
+//! All signing commands require TESTUDO_NETWORK_ID_HEX set to the
+//! 32-byte network id (sha256 of the network passphrase). Approvals
+//! bind network, epoch, per-scope nonce and expiry ledger; old
+//! sign/sign-create output without them is not reusable.
+//!   pq-signer sign <seed-file> <governor-strkey> <tag> <wasm-hash-hex> <nonce> <epoch> <expiry-ledger>
 //!                                           # upgrade approval, prints signature hex
-//!   pq-signer sign-create <seed-file> <governor-strkey> <tag> <wasm-hash-hex> <nonce>
+//!   pq-signer sign-create <seed-file> <governor-strkey> <tag> <wasm-hash-hex> <nonce> <epoch> <expiry-ledger>
 //!                                           # create-fleet approval
-//!   pq-signer sign-rotate <seed-file> <governor-strkey> <new-seed-file> <nonce>
-//!                                           # key-rotation approval (current key signs)
+//!   pq-signer sign-rotate-signers <seed-file> <governor-strkey> <threshold> <nonce> <epoch> <expiry-ledger> <new-seed-or-pub-file>...
+//!                                           # signer rotation / countersignature
+//!   pq-signer sign-template <seed-file> <governor-strkey> <name> <wasm-hash-hex> <nonce> <epoch> <expiry-ledger>
+//!   pq-signer sign-from-template <seed-file> <governor-strkey> <tag> <template> <wasm-hash-hex> <nonce> <epoch> <expiry-ledger>
+//!   pq-signer sign-init <seed-file> <governor-strkey> <admin-strkey> <threshold> <seed-or-pub-file>...
+//!   pq-signer sign-cancel <seed-file> <governor-strkey> <scope> <nonce> <epoch> <expiry-ledger>
 //!
 //! The seed file is a local testnet secret: keep it in .local/,
 //! never commit or push it.
@@ -172,7 +180,7 @@ fn main() {
             println!("{}",hex_encode(&signer.sign_deterministic(&payload,CANCEL_CONTEXT).expect("sign").encode()));
         }
         _ => {
-            eprintln!("usage: pq-signer keygen|pubkey <seed-file> | sign|sign-create <seed-file> <governor> <tag> <wasm-hash-hex> <nonce> | sign-rotate-signers <seed> <gov> <threshold> <nonce> <new-seed>... | sign-template/sign-from-template ...");
+            eprintln!("usage (set TESTUDO_NETWORK_ID_HEX first): pq-signer keygen|pubkey <seed-file> | sign|sign-create <seed-file> <governor> <tag> <wasm-hash-hex> <nonce> <epoch> <expiry-ledger> | sign-rotate-signers <seed> <gov> <threshold> <nonce> <epoch> <expiry-ledger> <new-seed-or-pub>... | sign-template <seed> <gov> <name> <wasm-hash-hex> <nonce> <epoch> <expiry-ledger> | sign-from-template <seed> <gov> <tag> <template> <wasm-hash-hex> <nonce> <epoch> <expiry-ledger> | sign-init <seed> <gov> <admin> <threshold> <seed-or-pub>... | sign-cancel <seed> <gov> <scope> <nonce> <epoch> <expiry-ledger>");
             std::process::exit(2);
         }
     }
